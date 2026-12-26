@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>空氣狗：先玩玩看</title>
+<meta name="claude:search" content="空氣狗的試玩頁。一隻虛線畫的狗出現在房間照片裡，牠只有動作，不解釋原因。使用者打字和牠互動，猜牠怎麼了，玩完五個晚上得到一張寫給下一個照顧者的交接卡。深色夜晚畫面。">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0E1822;--ink:#17324D;--sun:#FFD24A;--red:#E4472F;--soft:#B6C6D2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:18px/1.55 Huninn,"jf-openhuninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-synthesis:none;overflow-x:clip}
+h1,h2,p{margin:0;font-weight:400}
+button,input{font:inherit;color:inherit}
+button,.b{cursor:pointer;border:0;padding:0;background:none}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+#app{min-height:100dvh;display:grid;grid-template-rows:62dvh auto}
+.stage{position:relative;overflow:hidden;background:#000}
+.stage>*{position:absolute;inset:0;width:100%;height:100%}
+.blur{object-fit:cover;filter:blur(28px) brightness(.45);transform:scale(1.15)}
+#pic{display:block}
+.fade{pointer-events:none;background:linear-gradient(#0009,#0000 26%,#0000 82%,var(--bg))}
+.clock{text-align:center;padding-top:max(18px,env(safe-area-inset-top));font-size:16px;pointer-events:none}
+.clock b{display:block;font-weight:400;font-size:clamp(48px,9dvh,68px);line-height:1.1}
+.mute{left:auto;right:12px;top:12px;width:44px;height:44px;border-radius:22px;background:#0008;display:grid;place-items:center}
+.mute svg{width:22px;height:22px}
+.panel{padding:6px 22px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+h1{font-size:30px;line-height:1.35;text-wrap:balance}
+.line{font-size:25px;line-height:1.45;min-height:1.45em;text-wrap:balance}
+.dim{font-size:16px;color:var(--soft)}
+.me span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.me{align-self:flex-end;background:var(--sun);color:var(--ink);border-radius:20px;padding:8px 16px;max-width:86%;overflow-wrap:anywhere}
+form{display:flex;gap:10px}
+input[type=text]{flex:1;height:56px;border-radius:28px;border:0;background:#fff;color:var(--ink);padding:0 22px;font-size:18px}
+input::placeholder{color:#5c6f7e}
+form button{flex:none;height:56px;padding:0 22px;border-radius:28px;background:var(--red);color:#fff}
+.b{display:grid;place-items:center;min-height:56px;padding:8px 22px;border-radius:28px;background:var(--sun);color:var(--ink);font-size:19px;text-align:center}
+.b.w{background:#24384A;color:#fff}
+.b:has(input:focus-visible){outline:3px solid #fff;outline-offset:3px}
+:disabled{opacity:.45;cursor:default}
+.t{align-self:flex-start;min-height:44px;color:var(--sun);font-size:18px;text-decoration:underline;text-underline-offset:5px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+dl{margin:0;display:grid;grid-template-columns:56px 1fr;gap:12px 10px}
+dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+dd.big{font-size:25px;line-height:1.4}
+.card{background:#fff;color:var(--ink);border-radius:24px;padding:16px 20px}
+.card p:first-child{color:#C73A24;font-size:16px}
+.sheet{background:#fff;color:var(--ink);border-radius:24px;padding:20px;display:grid;gap:12px}
+.sheet h2{font-size:22px;color:#C73A24}
+.sheet ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.sheet li{border-top:2px dashed #B9C7D1;padding-top:10px}
+.dog{transition:transform 1.25s ease-in-out,opacity .9s}
+.idle{animation:idle 2.6s ease-in-out infinite alternate}
+.go .idle{animation:step .26s ease-in-out infinite alternate}
+.mk{animation:in .5s both}
+@keyframes idle{to{transform:rotate(1.3deg)}}
+@keyframes step{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-9px) rotate(1.5deg)}}
+@keyframes in{from{opacity:0}}
+@media(min-width:860px){
+ #app{grid-template:100dvh/minmax(0,1fr) 440px}
+ .panel{padding:40px 36px;justify-content:center;justify-content:safe center;overflow:auto;gap:18px}
+ .fade{background:linear-gradient(#0009,#0000 26%)}
+}
+@media(max-height:560px) and (max-width:859px){#app{grid-template-rows:52dvh auto}}
+@media(prefers-reduced-motion:reduce){.dog{transition:opacity .4s}.idle,.go .idle,.mk{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><div class="stage" id="stage"></div><main class="panel" id="panel" aria-live="polite"></main></div>
+<script src="room.js"></script>
+<script src="try-core.js"></script>
+<script src="nights.js"></script>
+<script>
+'use strict';
+const $=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const {JOBS,whole}=AirTry,MAX=6,calm=matchMedia('(prefers-reduced-motion:reduce)');
+let sound=true,photo=null,view='start',G=null,log=[],avoid=[],busy=false,err='',draft='',mine='',end=null,guessed='',ctl=null,run=0,noroom=false,st=null,got=[];
+/* 先玩玩看：st 有值，不連 AI。拍你家：st 是 null，問 Claude */
+const PHOTO=location.hash==='#photo',LAST=AirNights.NIGHTS.length-1;
+
+/* ---------- 聲音（和 14 天版同一套） ---------- */
+let AC;const audio=()=>{try{AC??=new(window.AudioContext||webkitAudioContext)();AC.state==='suspended'&&AC.resume()}catch{}return AC};
+function noise(t,len,f,g){const n=AC.sampleRate*len|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);
+ const s=AC.createBufferSource(),q=AC.createBiquadFilter(),v=AC.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;q.Q.value=.8;v.gain.value=g;s.connect(q).connect(v).connect(AC.destination);s.start(t)}
+function tone(t,a,b,len,g,type='sine'){const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+len);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+len*.2);v.gain.linearRampToValueAtTime(.0001,t+len);o.connect(v).connect(AC.destination);o.start(t);o.stop(t+len)}
+function play(k){if(!sound||!k)return;if(k==='scratch')try{navigator.vibrate?.([60,50,60,50,90])}catch{}
+ if(!audio())return;const t=AC.currentTime+.03;
+ if(k==='scratch')for(let i=0;i<5;i++)noise(t+i*.15+(i>2?.25:0),.12,2300+i*160,.75);
+ if(k==='whine'){tone(t,620,900,.35,.13);tone(t+.42,880,540,.5,.12)}
+ if(k==='sigh')noise(t,.95,520,.5);
+ if(k==='jingle')for(let i=0;i<6;i++)tone(t+i*.09,2600+i%3*420,2500,.12,.05,'triangle');
+ if(k==='ding'){tone(t,1040,1035,.35,.12);tone(t+.16,1390,1380,.5,.1)}}
+
+
+/* ---------- 問 AI：claude.ai 裡用看的人自己的 Claude，其他地方用後端 ---------- */
+async function ask(kind,body,signal){
+ const input=JOBS[kind].clean(body);if(!input)throw Error('input');
+ const s=window.claude?.use?await window.claude.use('sample').catch(()=>null):null;
+ if(s){
+  const o={modelTier:'default',cache:false,signal};
+  if(input.image){if(!(await s.limits()).images)throw Error('images');o.images=[toBlob(input.image)]}
+  for(let n=0;;n++){const r=JOBS[kind].check(await s.json(whole(kind,input),o),input);if(r)return r;if(n)throw Error('check')}}
+ if(window.claude?.use)throw Error('none');
+ const r=await fetch('/api/'+kind,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal});
+ if(!r.ok)throw Error('http '+r.status);return r.json()}
+const toBlob=b=>new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:'image/jpeg'});
+async function call(kind,body,ms){
+ if(st){await wait(calm.matches?250:750);return kind==='play'?AirNights.react(st,body.text):AirNights.guess(st,body.guess)}
+ ctl?.abort();const c=ctl=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await ask(kind,body,c.signal)}finally{clearTimeout(t)}}
+const ctx=()=>({secret:G.secret,scene:G.scene,spots:G.spots.map(s=>s.name),log});
+
+/* ---------- 照片：在這台裝置上縮小，順便去掉拍攝地點等資訊 ---------- */
+async function load(src){const im=new Image();im.src=src;await im.decode();const k=Math.min(1,1100/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+ c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ let q=.8,u;do{u=c.toDataURL('image/jpeg',q);q-=.15}while(u.length>800000&&q>.2);return{url:u,w:c.width,h:c.height}}
+
+/* ---------- 畫狗 ---------- */
+const P={
+ sit:"M5 75L8 48Q20 42 50 52L95 40L115 5L130 32L157 15L160 95Q168 160 190 188Q240 240 290 305L325 375Q345 350 378 351Q425 360 430 405Q428 455 380 467Q340 470 313 460L280 482L205 489Q185 488 180 462L150 455L125 460Q115 492 90 493L72 490L42 462L72 435Q78 330 70 300Q52 260 55 190Q60 120 45 112Z",
+ lie:"M3 103L14 94L42 97Q55 50 110 30Q160 10 240 7Q330 8 390 45Q440 90 447 145Q445 190 385 207Q330 218 285 205Q240 195 185 200L165 205Q120 198 100 208L80 205Q50 175 20 130Z",
+ walk:"M133 92L220 95L290 87Q330 65 360 35L385 5L398 18L406 14L409 40L430 72L452 84Q459 92 454 101L440 113L395 116Q380 140 360 165Q346 192 345 220L352 250L376 290L405 326L400 337L375 332L340 285L297 219L285 228Q280 260 265 290L226 319L212 317L216 302L245 283L250 225L225 210L180 195L168 202L158 235L156 266L166 294L192 318L180 328L150 312L128 285L127 240L118 220L95 240L56 262L36 290L28 318L12 325L8 310L20 288L26 250L48 232L55 160L70 130L56 98Q48 60 62 42Q88 22 115 32Q136 52 133 92Z",
+ scratch:"M40 15L85 90L102 108L125 95Q135 65 118 40L112 15L125 2L185 17L203 7L228 20L212 70L200 125L203 180L223 230L237 260L255 245Q290 235 312 275Q312 305 290 320L245 330L225 375L232 420L210 475L182 475L190 455L150 448L152 430L175 420L152 365L155 310L140 290L100 240L90 185L70 165L25 90L0 55L10 45L35 62L22 35Z"};
+const COL={sit:["M56 122Q108 152 164 112",22],lie:["M180 92Q196 130 196 172",20],walk:["M332 66Q340 104 366 138",20],scratch:["M124 98Q165 112 206 96",20]};
+
+/* 試玩頁的趴姿重畫過，看得出頭、耳朵和前腳 */
+P.lie='M6 126L12 104Q42 98 64 76L72 34L102 60L128 30L138 82Q156 102 184 98Q262 78 330 92Q392 106 408 158Q430 160 442 184Q456 226 420 238Q398 244 372 240L250 240Q150 244 44 242Q16 240 18 222Q26 206 92 208L122 204Q124 178 100 160Q56 160 22 148Z';COL.lie=['M146 90Q152 140 126 192',20];
+const BOX={sit:[432,494],lie:[450,244],walk:[460,338],scratch:[314,482]},RIGHT={walk:1},shape={sit:'sit',lie:'lie',walk:'walk',up:'scratch'};
+function outline(pose,face){const k=shape[pose],[w,h]=BOX[k],[c,cw]=COL[k],flip=(face==='right')!==!!RIGHT[k],a='stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="24 19"';
+ return `<g transform="scale(${flip?-1:1} 1) translate(${-w/2} ${-h})"><path d="${P[k]}" fill="#ffffff24" stroke="#0B1622" stroke-opacity=".6" stroke-width="17" ${a}/><path d="${P[k]}" fill="none" stroke="#fff" stroke-width="10" ${a}/><path d="${c}" fill="none" stroke="#E4472F" stroke-width="${cw}"/></g>`}
+/* 照片怎麼放：比例差不多就填滿，差太多就整張露出來 */
+const fit=()=>{const r=$('#stage').getBoundingClientRect(),a=r.width/r.height,b=photo.w/photo.h,k=a/b;return k>.72&&k<1.3?'slice':'meet'};
+function seen(){if(fit()==='meet')return[0,photo.w,0,photo.h];const r=$('#stage').getBoundingClientRect(),k=Math.max(r.width/photo.w,r.height/photo.h),w=r.width/k,h=r.height/k;return[(photo.w-w)/2,(photo.w+w)/2,(photo.h-h)/2,(photo.h+h)/2]}
+function spotAt(place){const f=G.floor,grow=y=>Math.max(.55,Math.min(1.5,(y-30)/(f.y-30)));let x=f.x,y=f.y,o=1;
+ if(place==='near'){x=f.x*.5+25;y=94}
+ if(place==='away'){x=G.away.x;y=G.away.y}
+ const s=/^spot/.test(place)&&G.spots[place.slice(4)-1];
+ if(s){x=s.x;y=Math.min(97,Math.max(s.y+s.h/2,f.y-14));if(s.kind==='hide')o=.6}
+ return{x,y,h:Math.min(f.h*(y<f.y?grow(y):1+(y-f.y)*.02),52),o}}
+let at=null;
+function put(m){const p=spotAt(m.place),[l,r,t,b]=seen(),H=photo.h*p.h/100,k=H/BOX.sit[1],half=BOX[shape[m.pose]][0]*k/2,pad=photo.w*.02;
+ const x=Math.max(l+half+pad,Math.min(r-half-pad,photo.w*p.x/100)),y=Math.max(t+H*1.02,Math.min(b-photo.h*.025,photo.h*p.y/100));return{x,y,k,o:p.o}}
+function pose(m,p){const d=$('#dog');if(!d)return;d.style.transform=`translate(${p.x}px,${p.y}px) scale(${p.k})`;d.style.opacity=p.o;$('#body').innerHTML=outline(m.pose,m.face)}
+async function moveTo(m){const id=run,p=put(m),far=at&&Math.hypot(p.x-at.x,p.y-at.y)>photo.w*.05&&!calm.matches;
+ if(far){$('#dog').classList.add('go');pose({pose:'walk',face:p.x>at.x?'right':'left'},p);at=p;await wait(1250);if(id!==run)return}
+ at=p;$('#dog')?.classList.remove('go');pose(m,p);play(m.snd==='none'?'':m.snd)}
+async function appear(m){at=null;const p=put({...m,place:'away'}),d=$('#dog');d.style.transition='none';pose({pose:'walk',face:'left'},p);d.style.opacity=0;d.getBoundingClientRect();d.style.transition='';at=p;play('scratch');await wait(700);await moveTo(m)}
+
+const ICON={on:'<path d="M4 9v6h4l5 4V5L8 9Z" fill="#fff"/><path d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',off:'<path d="M4 9v6h4l5 4V5L8 9Z" fill="#fff"/><path d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'};
+function marks(){const w=photo.w,h=photo.h,[l,r,t,b]=seen(),R=$('#stage').getBoundingClientRect(),fs=Math.max((r-l)*.052,15/(fit()==='meet'?Math.min(R.width/w,R.height/h):Math.max(R.width/w,R.height/h)));const used=[];return G.spots.map((s,i)=>{const rx=w*s.w/200,ry=h*s.h/200,cx=w*s.x/100,cy=h*s.y/100,half=s.name.length*fs/2,tx=Math.max(l+half+fs*.4,Math.min(r-half-fs*.4,cx));let ty=ry<fs?cy-ry-fs*.6:cy+fs*.35;ty=Math.max(t+fs*1.4,Math.min(b-fs*2,ty));for(let n=0;n<4;n++)if(used.some(u=>Math.abs(u[0]-tx)<u[2]+half+fs*.3&&Math.abs(u[1]-ty)<fs*1.35))ty+=fs*1.4;used.push([tx,ty,half]);
+  return `<g class="mk" style="animation-delay:${.3+i*.7}s"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#0002" stroke="#fff" stroke-width="${w*.007}" stroke-dasharray="${w*.024} ${w*.02}" stroke-linecap="round"/><text x="${tx}" y="${ty}" font-size="${fs}" text-anchor="middle" fill="#fff" stroke="#0B1622" stroke-width="${fs*.28}" stroke-linejoin="round" paint-order="stroke">${esc(s.name)}</text></g>`}).join('')}
+function stage(){const night=!['start','look','marks'].includes(view);
+ $('#stage').innerHTML=`<img class="blur" src="${photo.url}" alt=""><svg id="pic" viewBox="0 0 ${photo.w} ${photo.h}" preserveAspectRatio="xMidYMid ${fit()}" role="img" aria-label="${night?'你家的照片，裡面有一隻虛線畫的狗':'你家的照片'}"><image href="${photo.url}" width="${photo.w}" height="${photo.h}"/>${night?`<rect x="-9999" y="-9999" width="29999" height="29999" fill="#0B1622" opacity=".28"/>`:''}${view==='marks'?marks():''}<g id="dog" class="dog" style="opacity:0"><g class="idle" id="body"></g></g></svg><div class="fade"></div>${night?`<div class="clock">${G?.clock?.[0]||'第 4 天　星期四'}<b>${G?.clock?.[1]||'20:52'}</b></div>`:''}${night?`<button class="mute" data-a="mute" aria-label="${sound?'關掉聲音':'打開聲音'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[sound?'on':'off']}</svg></button>`:''}`;
+ if(view==='start'){const d={x:photo.w*.64,y:photo.h*.86,k:photo.h*.34/494,o:1};pose({pose:'sit',face:'left'},d)}
+ else if(night&&at&&(log.length||end)){const m=end&&/end|sum/.test(view)?end.end:log.at(-1);at=put(m);const d=$('#dog');d.style.transition='none';pose(m,at);d.getBoundingClientRect();d.style.transition=''}}
+
+/* ---------- 面板 ---------- */
+const pick=(t,c='')=>`<label class="b ${c}">${t}<input class="vh" type="file" accept="image/*" id="file"></label>`;
+const SOON='「拍你家」還在製作：AI 會看你的照片，讓牠住進你真的房間。';
+const oops=()=>err?`<p role="alert">${esc(err)}</p>`:'';
+function panel(focus){const last=log.at(-1),left=MAX-log.length+1;let h='';
+ if(view==='start')h=PHOTO?`<h1>先拍一張你家</h1><p>拍得到地板的角落就好。牠會用狗的眼睛看一遍。</p>${oops()}${pick('拍照或選一張')}<button class="b w" data-a="room">用範例房間</button><p class="dim">照片會送給 Claude 看，這一頁不會存下來。拍之前，先把人、證件和地址移開。</p>`:`<h1>領養之前，<br>先學會看懂一隻狗</h1><p>空氣狗晚上會自己出現。牠只有動作，不會告訴你原因。你打字陪牠，再猜牠怎麼了。</p><button class="b" data-a="set">先玩玩看</button><p class="dim">一共五個晚上，內容由 AI 事先寫好。你打的字只留在這一頁。</p><p class="dim">${SOON}</p>`;
+ if(view==='look')h=err?`${oops()}${busy?'':`${noroom?'':'<button class="b" data-a="again">再試一次</button>'}<button class="b ${noroom?'':'w'}" data-a="start">換一張照片</button>`}`:`<h1>牠在看你家</h1><p class="dim">從地板的高度開始看，通常不到一分鐘。</p>`;
+ if(view==='marks')h=`<h1>牠看上了這幾個地方</h1><p>${G.spots.map(s=>esc(s.name)).join('、')}</p><button class="b" data-a="night">等牠來</button>${st?'':'<button class="b w" data-a="start">換一張照片</button>'}`;
+ if(view==='quiet')h=`<p>${esc(G.scene)}。</p>`;
+ if(view==='play')h=`${log.length===1?`<p class="dim">${esc(G.scene)}。</p>`:''}${mine?`<p class="me"><span>${esc(mine)}</span></p>`:''}<p class="line">${busy?'……':`（${esc(last.line)}）`}</p>${oops()}${left>0?`<form id="fp"><label class="vh" for="t">你要怎麼做？</label><input type="text" id="t" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="${log.length===1?'你要怎麼做？例如：蹲下來':'還想怎麼做？'}" value="${esc(draft)}" ${busy?'disabled':''}><button ${busy?'disabled':''}>做</button></form>`:'<p class="dim">夜深了。你覺得牠怎麼了？</p>'}${log.length>1?`<button class="${left>0?'t':'b'}" data-a="toguess" ${busy?'disabled':''}>我猜到牠怎麼了</button>`:'<p class="dim">想做什麼都可以打。牠聽不懂句子，只看得懂你的動作和語氣。</p>'}`;
+ if(view==='guess')h=`<p class="line">${busy?'……':`（${esc(last.line)}）`}</p><h1>你覺得牠怎麼了？</h1>${oops()}<form id="fg"><label class="vh" for="t">你的猜測</label><input type="text" id="t" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="例如：在氣我太晚回家" value="${esc(draft)}" ${busy?'disabled':''}><button ${busy?'disabled':''}>猜</button></form>${left>0?`<button class="t" data-a="back" ${busy?'disabled':''}>再陪牠一下</button>`:''}`;
+ if(view==='end')h=`<h1>${{yes:'你看懂牠了',near:'很接近了',no:'牠在想別的事'}[end.hit]}</h1><dl><dt>你猜</dt><dd>${esc(guessed)}</dd><dt>其實</dt><dd class="big">${esc(G.secret.truth)}</dd><dt>線索</dt><dd>${esc(end.clue)}</dd></dl><div class="card"><p>寫進交接卡</p><p>${esc(end.card)}</p></div><p class="line">（${esc(end.end.line)}）</p>${st?(st.n<LAST?`<button class="b" data-a="next">下一個晚上</button>`:'<button class="b" data-a="sum">看牠的交接卡</button>'):'<button class="b" data-a="more">再過一晚，換一件事</button><button class="b w" data-a="start">換一張照片</button>'}`;
+ if(view==='sum')h=`<h1>五個晚上，<br>你看懂了這些事</h1><div class="sheet"><h2>給下一個照顧牠的人</h2><ul>${got.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div><p>每一隻狗的卡片都不一樣。真的牠到家之後，這張卡要由你自己寫。</p><button class="b" data-a="start">再玩一次</button><p class="dim">${SOON}</p>`;
+ $('#panel').innerHTML=h;if(focus&&matchMedia('(pointer:fine)').matches)$('#t')?.focus()}
+function show(v,focus){view=v;stage();panel(focus);scrollTo(0,0);$('#panel').scrollTop=0}
+
+/* ---------- 流程 ---------- */
+const busyNow=e=>e.code==='rate_limited'||e.message==='http 429',told=e=>busyNow(e)||e.code==='not_granted'||e.message==='none';
+const why=e=>e.message==='images'?'這裡的 Claude 還不能看照片。':e.message==='none'?'這裡連不到 Claude。登入 claude.ai 再打開這一頁。':e.code==='not_granted'?'你還沒同意讓這一頁使用 Claude。同意之後，牠才看得到照片。':busyNow(e)?'問得太快了，等一下再來。':'牠沒有看清楚。等一下再試一次。';
+async function look(){const id=++run;err='';noroom=false;busy=true;G=null;log=[];end=null;at=null;mine=draft='';show('look');
+ try{const g=await call('look',{photo:photo.url,avoid},90000);if(id!==run)return;busy=false;if(!g.ok){noroom=true;err='這張照片裡，牠找不到地方站。換一張拍得到地板的。';return panel()}G=g;avoid=[...avoid,g.secret.what].slice(-4);show('marks')}
+ catch(e){if(id!==run)return;busy=false;err=why(e);panel()}}
+async function night(){const id=++run;audio();show('quiet');await wait(calm.matches?800:3200);if(id!==run)return;log=[{text:'',line:G.open.line,place:G.open.place,pose:G.open.pose,face:G.open.face,snd:G.open.snd}];appear(G.open);await wait(calm.matches?300:2100);if(id!==run)return;view='play';panel(true)}
+async function act(text){const id=run;busy=true;err='';mine=text;draft='';panel();
+ try{const m=await call('play',{...ctx(),text},40000);if(id!==run)return;log.push({text,...m});busy=false;moveTo(m);panel(true)}
+ catch(e){if(id!==run)return;busy=false;err=told(e)?why(e):'牠沒有反應。再做一次看看。';mine='';draft=text;panel(true)}}
+async function guess(text){const id=run;busy=true;err='';draft=text;panel();
+ try{const r=await call('guess',{...ctx(),guess:text},40000);if(id!==run)return;end=r;guessed=text;if(st)got[st.n]=r.card;busy=false;view='end';panel();scrollTo(0,0);$('#panel').scrollTop=0;moveTo(r.end)}
+ catch(e){if(id!==run)return;busy=false;err=told(e)?why(e):'還沒對出來。再猜一次。';panel(true)}}
+function open(n){st=AirNights.start(n);G=st.G;log=[];end=null;at=null;mine=draft=err='';busy=false}
+const DO={
+ set:()=>{run++;got=[];open(0);show('marks')},next:()=>{open(st.n+1);night()},sum:()=>show('sum'),
+ room:async()=>{st=null;photo=await load(ROOM);avoid=[];look()},again:look,more:look,night,
+ start:async()=>{run++;ctl?.abort();busy=false;err='';at=null;st=G=end=null;log=[];avoid=[];photo=await load(ROOM);show('start')},
+ toguess:()=>{err='';draft='';view='guess';panel(true)},back:()=>{err='';draft='';mine='';view='play';panel(true)},
+ mute:()=>{sound=!sound;const b=$('.mute');b.setAttribute('aria-label',sound?'關掉聲音':'打開聲音');b.firstElementChild.innerHTML=ICON[sound?'on':'off']}};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a&&!a.disabled)DO[a.dataset.a]?.()});
+document.addEventListener('input',e=>{if(e.target.id==='t')draft=e.target.value});
+document.addEventListener('submit',e=>{e.preventDefault();const v=$('#t').value.trim().slice(0,80);if(!v||busy)return;e.target.id==='fp'?act(v):guess(v)});
+document.addEventListener('change',async e=>{if(e.target.id!=='file'||!e.target.files[0])return;const u=URL.createObjectURL(e.target.files[0]);
+ try{st=null;photo=await load(u);avoid=[];look()}catch{err='這張照片打不開，換一張 JPG 或 PNG。';panel()}finally{URL.revokeObjectURL(u)}});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(photo&&view!=='quiet')stage()},180)});
+DO.start();
+</script>
+</body>
+</html>

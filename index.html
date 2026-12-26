@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>空氣狗</title>
+<meta name="claude:search" content="空氣狗，領養前先養一隻看不見的狗。使用者填入平常的作息，走完濃縮成三分鐘的十四天，看到哪幾天沒人顧牠，寫好交接卡，再接著記錄真的狗到家後的日子。繪本風格的天空藍、紅、黃插畫，狗用虛線畫，到家後變成實心。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{color-scheme:light;--ink:#17324D;--sky:#8FCBE6;--red:#E4472F;--deep:#C73A24;--sun:#FFD24A;--teal:#2F7F78;--ice:#D3ECF7;--soft:#44586C}
+*{box-sizing:border-box;min-width:0}
+html,body,#app{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Huninn,"jf-openhuninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-synthesis:none;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;font-weight:400}
+h1{font-size:clamp(28px,7.6vw,36px);line-height:1.3;text-wrap:balance}
+h2{font-size:22px;line-height:1.35}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+small{font-size:14px;color:var(--soft)}
+.b{min-height:56px;padding:10px 22px;border-radius:28px;font-size:19px;background:var(--sun);width:100%}
+.b.r{background:var(--deep);color:#fff}
+.b.w{background:var(--ice)}
+.b.k{background:var(--ink);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 130px}
+.col{display:flex;flex-direction:column;gap:18px}
+.note{font-size:14px;line-height:1.6;color:var(--soft)}
+.tip{background:var(--ice);border-radius:20px;padding:14px 18px;font-size:15px;line-height:1.6}
+
+/* 畫面＋面板 */
+.stage{min-height:100%;display:grid;grid-template-rows:minmax(250px,47svh) auto}
+.scene{position:relative;overflow:hidden;background:var(--sky)}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.panel{padding:20px 20px 28px;display:flex;flex-direction:column;gap:14px;background:#fff}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:17px}
+.ic{width:44px;height:44px;border-radius:22px;background:var(--ice);display:grid;place-items:center;flex:none}
+.ic svg{width:22px;height:22px}
+.tools{display:flex;gap:8px;margin:-6px 0}
+.cover{height:100%;min-height:min(600px,100svh);position:relative;overflow:hidden;background:var(--sky)}
+.cover>svg{position:absolute;inset:0;width:100%;height:100%}
+.cover .hi{position:absolute;left:24px;right:24px;top:clamp(28px,6svh,64px)}
+.cover h1{font-size:clamp(60px,19vw,88px);line-height:1.1}
+.cover .hi p{font-size:21px;line-height:1.5;margin-top:6px}
+.cover .go{position:absolute;left:20px;right:20px;bottom:24px;display:flex;flex-direction:column;gap:10px;max-width:440px}
+@media(min-width:860px){
+ .stage{grid-template:100svh/minmax(0,1fr) 460px}
+ .panel{padding:44px 36px;overflow:auto;justify-content:center;justify-content:safe center}
+ .cover .hi{left:7vw;top:12svh}.cover .go{left:7vw;bottom:9svh;right:auto;width:360px}
+}
+
+/* 時間軸 */
+.tl{width:100%;height:auto;display:block}
+.tl text{font-size:12.5px;fill:var(--soft)}
+details{border-top:2px solid var(--ice);padding-top:10px}
+summary{cursor:pointer;min-height:36px;display:flex;align-items:center;justify-content:space-between;font-size:16px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"看一下";font-size:14px;color:var(--soft)}
+details[open] summary::after{content:"收起來"}
+dl{margin:6px 0 0;display:grid;grid-template-columns:44px minmax(0,1fr);gap:7px 10px;font-size:15px;line-height:1.55}
+dt{color:var(--deep)}dd{margin:0}
+.feel{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;line-height:1.3;padding:8px 0}
+
+/* 一般頁 */
+.page{min-height:100%;display:flex;flex-direction:column}
+.head{background:var(--sun);padding:30px 20px 34px;position:relative;overflow:hidden}
+.in{width:100%;max-width:620px;margin:0 auto}
+.body{padding:24px 20px 40px;flex:1}
+fieldset{border:0;margin:0;padding:0}
+legend,.lab{font-size:18px;padding:0;margin-bottom:8px;display:block}
+input:not([type=checkbox]):not([type=file]):not([type=radio]),select,textarea{width:100%;min-height:50px;border:2px solid #A9CADA;border-radius:16px;padding:9px 14px;background:#fff;font-size:17px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick label{position:relative}.wk7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:380px}.wk7 span{min-width:0;padding:0}
+.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pick span{display:grid;place-items:center;min-width:46px;min-height:46px;padding:4px 14px;border-radius:23px;background:var(--ice)}
+.pick input:checked+span{background:var(--ink);color:#fff}
+.pick input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat b{display:block;font-weight:400;font-size:38px;line-height:1.2}
+.bars{display:grid;grid-template-columns:24px minmax(0,1fr);gap:5px 10px;align-items:center;font-size:15px}
+.bar{height:21px;background:#EDF4F8;border-radius:5px;position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;font-style:normal;font-size:13px;line-height:21px;padding-left:7px;white-space:nowrap;overflow:hidden}
+.day{background:#B9DBEA}.gap{background:var(--red);color:#17120f}.cov{background:var(--sun)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+.wk{height:6px;grid-column:1/-1}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--soft)}
+.key i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.q{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.q label{display:flex;gap:12px;align-items:center;min-height:52px;padding:10px 16px;border-radius:18px;background:var(--ice)}
+.q input{width:22px;height:22px;accent-color:var(--ink);flex:none}
+.q input:checked+span{text-decoration:line-through;color:var(--soft)}
+
+/* 交接卡：狗牌 */
+.tagwrap{background:var(--sky);padding:0 20px 34px;overflow:hidden}
+.strap{height:92px;width:34px;margin:0 auto -34px;background:var(--red);position:relative;z-index:1;border-radius:0 0 17px 17px}
+.strap::after{content:"";position:absolute;left:9px;bottom:9px;width:16px;height:16px;border-radius:50%;background:var(--sky)}
+.tag{max-width:480px;margin:0 auto;background:#fff;border-radius:52px 52px 28px 28px;padding:56px 24px 26px;box-shadow:0 10px 0 #5FA6C6}
+.tag .nm{font-size:44px!important;min-height:66px!important;text-align:center;border:0!important;padding:0!important}
+.tag .nm::placeholder{color:#7C93A3}
+.f{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:start;border-top:2px dashed #A9CADA;padding:8px 0}
+.f label{padding-top:9px;color:var(--deep);font-size:16px}
+.f textarea{border:0;min-height:44px;resize:none;padding:8px 4px;field-sizing:content;border-radius:8px}
+
+/* 見到牠 */
+.traits{display:flex;flex-wrap:wrap;gap:8px}
+.traits span{background:var(--ice);border-radius:20px;padding:6px 16px}
+.vs{display:grid;gap:10px}
+.vs>div{border-radius:22px;padding:14px 18px;line-height:1.55}
+.vs small{display:block;color:inherit}
+.vs .want{background:var(--sun)}
+.vs .real{background:var(--ink);color:#fff}
+textarea.wish{width:100%;min-height:112px;border:2px solid var(--ink);border-radius:20px;padding:12px 16px;resize:vertical;background:#fff}
+input[type=file]::file-selector-button{font:inherit;color:var(--ink);background:#fff;border:0;border-radius:22px;min-height:44px;padding:6px 18px;margin-right:12px;cursor:pointer}
+.wait::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.5s steps(1) infinite}
+@keyframes dots{0%{content:"."}33%{content:".."}66%{content:"..."}}
+
+/* 到家後 */
+.tabs{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--ice);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 12px max(6px,env(safe-area-inset-bottom,0px));z-index:3}
+.tabs button{min-height:48px;border-radius:24px}
+.tabs [aria-current=page]{background:var(--ink);color:#fff}
+.homescene{height:clamp(270px,42svh,440px);position:relative;overflow:hidden;background:var(--sky)}
+.homescene>svg{position:absolute;inset:0;width:100%;height:100%}
+.homescene .bub{position:absolute;left:16px;top:16px;background:#fff;border-radius:24px;padding:10px 20px 12px}
+.homescene .bub b{font-weight:400;font-size:30px;line-height:1.25;display:block}
+.duty{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:5px;font-size:14px;text-align:center;align-items:center}
+.duty button{height:46px;border-radius:12px;font-size:14px;overflow:hidden;white-space:nowrap}
+.me{background:var(--ink);color:#fff}.he{background:var(--sun)}.no{background:#fff;box-shadow:inset 0 0 0 2.5px var(--red);color:var(--deep)}
+.duty .now{background:var(--ice);border-radius:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:46px;padding:4px 16px;border-radius:23px;background:var(--ice)}
+.chips [aria-pressed=true]{background:var(--ink);color:#fff}
+.log{list-style:none;padding:0}
+.log li{display:flex;align-items:center;gap:12px;border-top:2px solid var(--ice);min-height:50px}
+.log time{color:var(--soft);font-size:15px;width:96px;flex:none}
+.log span{flex:1;overflow-wrap:anywhere}
+.log button{min-width:52px;min-height:44px;font-size:14px;color:var(--soft)}
+.sw{width:46px;height:46px;border-radius:50%;padding:0!important;min-width:46px!important}
+dialog{border:0;border-radius:28px;padding:24px;width:min(92vw,420px);color:var(--ink)}
+dialog::backdrop{background:#17324Dbb}
+#say{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:22px;padding:10px 20px;z-index:9;max-width:88vw;font-size:16px}
+#say:empty{display:none}
+
+.wag{animation:wag 1.1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.claw{animation:claw .22s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.rain{animation:rain .7s linear infinite}
+@keyframes wag{to{transform:rotate(1.6deg)}}
+@keyframes claw{to{transform:rotate(3deg) translateY(-3px)}}
+@keyframes rain{to{transform:translate(-14px,44px)}}
+@media(prefers-reduced-motion:reduce){.wag,.claw,.rain,.wait::after{animation:none}.wait::after{content:'……'}}
+@media print{.noprint,.tabs{display:none!important}.tagwrap{background:none}.tag{box-shadow:none;border:2px solid #17324D}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="say" role="status"></div>
+<dialog id="dlg"></dialog>
+<script src="core.js"></script>
+<script>
+{
+/* ---------- 基本工具 ---------- */
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const W='一二三四五六日';
+const framed=(()=>{try{return self!==top}catch{return true}})();
+const wide=()=>innerWidth>innerHeight*1.05;
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const hm=h=>{const m=Math.round(h*60);return `${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`};
+const toH=s=>{const[a,b]=(s||'0:0').split(':').map(Number);return a+b/60};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const DIS='本作品提供之資訊僅供輔助參考，不能取代獸醫師之診斷、治療或專業建議。貓犬之健康與營養需求可能因個體狀況而異，如有健康疑慮或需要調整飲食與照護方式，請諮詢合格獸醫師。';
+
+/* ---------- 狀態 ---------- */
+const KEY='airdog1';
+const fresh=()=>({v:1,view:'cover',
+ prof:{wake:'06:10',start:'09:00',end:'18:00',late:[1,3],trip:true,rent:true,helper:'',ics:null},
+ day:1,used:[],log:{},st:{out:20,hungry:30,bored:20,fear:70,trust:10},done:{},sound:true,
+ card:{},home:null,wish:'',dog:null,acts:{},end:null});
+let S=fresh();
+const load=o=>{const f=fresh();return{...f,...o,acts:o.acts||{},prof:{...f.prof,...o.prof},st:{...f.st,...o.st},card:{...o.card}}};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o?.v===1)S=load(o)}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const helper=()=>S.prof.helper.trim()||'幫手';
+let sayT;const say=t=>{$('#say').textContent=t;clearTimeout(sayT);sayT=setTimeout(()=>$('#say').textContent='',2600)};
+
+/* ---------- 你的行程：只看忙不忙 ---------- */
+const isTrip=d=>S.prof.trip&&(d===11||d===12);
+function busy(d){ // d = 1..14，第 1 天是星期一
+ if(isTrip(d))return[[0,24]];
+ const p=S.prof;
+ if(p.ics)return p.ics[d-1]||[];
+ const w=(d-1)%7,a=toH(p.start),b=toH(p.end),r=[];
+ if(w<5&&b>a)r.push(...(a<12&&b>13?[[a,12],[13,b]]:[[a,b]]));
+ if(p.late.includes(w))r.push([Math.max(19,b),Math.max(20.5,b+1.5)]);
+ return r}
+const homeAt=d=>{const b=busy(d);return b.length?Math.min(23.5,Math.max(...b.map(x=>x[1]))+.25):0};
+const isLate=d=>!isTrip(d)&&homeAt(d)>=19.5;
+const outAt=()=>Math.min(9,toH(S.prof.wake)+1);
+const alone=d=>isTrip(d)?24:Math.max(0,homeAt(d)-outAt());
+
+/* .ics：只取起訖時間，不讀標題、地點、參加者 */
+function parseICS(txt,base){
+ const days=Array.from({length:14},()=>[]),B=base.getTime(),D=864e5;
+ const dt=(v)=>{const m=v.match(/(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)\d*(Z)?)?/);if(!m||!m[4])return null;
+  const a=[+m[1],m[2]-1,+m[3],+m[4],+m[5]];return m[6]?new Date(Date.UTC(...a)):new Date(...a)};
+ const put=(s,e)=>{for(let i=0;i<14;i++){const a=new Date(B);a.setDate(a.getDate()+i);const b=new Date(a);b.setDate(b.getDate()+1);
+  if(s<b&&e>a){const h=x=>x<=a?0:x>=b?24:x.getHours()+x.getMinutes()/60;days[i].push([h(s),h(e)])}}};
+ const lines=txt.replace(/\r?\n[ \t]/g,'').split(/\r?\n/);let ev=null,n=0;
+ for(const l of lines){
+  if(l==='BEGIN:VEVENT'){ev={ex:[]};continue}
+  if(l==='END:VEVENT'){if(ev?.s&&ev.e&&ev.e>ev.s&&!ev.free&&!ev.off){n++;expand(ev)}ev=null;continue}
+  if(!ev)continue;const i=l.indexOf(':'),k=l.slice(0,i).split(';')[0],v=l.slice(i+1);
+  if(k==='DTSTART')ev.s=dt(v);else if(k==='DTEND')ev.e=dt(v);else if(k==='RRULE')ev.r=Object.fromEntries(v.split(';').map(x=>x.split('=')));
+  else if(k==='EXDATE')ev.ex.push(...v.split(',').map(x=>+dt(x)));else if(k==='TRANSP')ev.free=v==='TRANSPARENT';else if(k==='STATUS')ev.off=v==='CANCELLED'}
+ function expand({s,e,r,ex}){
+  const len=e-s;if(!r)return put(s,e);
+  if(!/^(DAILY|WEEKLY)$/.test(r.FREQ))return put(s,e);
+  const iv=+(r.INTERVAL||1),N=['SU','MO','TU','WE','TH','FR','SA'],by=r.BYDAY?r.BYDAY.split(',').map(x=>N.indexOf(x.slice(-2))):[s.getDay()];
+  let until=Infinity;if(r.UNTIL){const m=r.UNTIL.match(/(\d{4})(\d\d)(\d\d)/);until=+(dt(r.UNTIL)||new Date(+m[1],m[2]-1,+m[3],23,59))}
+  let c=+(r.COUNT||Infinity);const w0=new Date(s.getFullYear(),s.getMonth(),s.getDate()-(s.getDay()+6)%7);
+  for(let i=0,x=new Date(s);x<B+14*D&&+x<=until&&c>0&&i<6000;i++,x.setDate(x.getDate()+1)){
+   const ok=r.FREQ==='DAILY'?i%iv===0&&(!r.BYDAY||by.includes(x.getDay())):by.includes(x.getDay())&&Math.floor(Math.round((x-w0)/D)/7)%iv===0;
+   if(ok){c--;if(!ex.includes(+x))put(new Date(x),new Date(+x+len))}}}
+ return{days:days.map(d=>d.sort((a,b)=>a[0]-b[0]).reduce((r,x)=>{const l=r.at(-1);if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else r.push([...x]);return r},[])),n}}
+const nextMonday=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+(8-(d.getDay()||7))%7);return d};
+
+/* ---------- 審過的情節 ----------
+   can：今天能不能發生　w：多想發生　at：幾點
+   fx：選了之後牠的變化　gap：這天需要有人幫忙 */
+const walkChoices=[{l:'我們出門了',fx:{out:-90,bored:-30,trust:6},r:'（尾巴搖了一下）',rs:'已出門 14 分鐘',scene:'walk',walk:1},
+ {l:'今天走不開',alt:1,fx:{bored:15,trust:-2},r:'（回去趴著，臉朝門口）',rs:'記下來了，不扣分。',scene:'quiet',miss:1}];
+const EV=[
+ {id:'door',name:'在門口哼',can:d=>d===1,w:()=>120,at:()=>toH(S.prof.wake),line:'在門口哼，想出門',scene:'scratch',snd:'scratch',see:()=>`${S.prof.wake}，行事曆是空的。`,why:'第一個早上，牠不管你昨天幾點睡。',ch:walkChoices},
+ {id:'hide',name:'躲起來',can:d=>d>=2,w:s=>30+s.fear,at:d=>Math.max(21.5,homeAt(d)+.5),line:'躲在沙發後，叫不出來',scene:'hide',snd:'sigh',hard:1,see:()=>'家裡有人，也安靜了。',why:'牠還很怕，這時候演親人就不像真的。',
+  ch:[{l:'坐在旁邊等',fx:{trust:12,fear:-12},r:'（沒有出來，但耳朵動了一下）'},{l:'伸手抱牠出來',alt:1,fx:{trust:-4,fear:10},r:'（縮到更裡面）'}]},
+ {id:'late',name:'看著牽繩',rep:1,can:d=>d>=3&&isLate(d),w:s=>62+s.out*.35-(S.used.includes('late')?25:0),at:d=>homeAt(d),line:'坐在門口，看著牽繩',scene:'rain',snd:'scratch',see:d=>`行事曆到 ${hm(homeAt(d)-.25)} 都是忙碌，外面在下雨。`,why:'等你散會再抓門。不提早，也不取消。',ch:walkChoices},
+ {id:'bark',name:'叫了一下午',can:d=>d>=6,w:s=>66+s.bored*.3,at:()=>15.17,line:'鄰居說，牠叫了一下午',scene:'note',snd:'whine',hard:1,see:()=>'這幾天牠自己在家很久。',why:'牠悶了。這種事通常是別人告訴你的。',q:'白天牠一直叫，可以怎麼辦？',
+  ch:[{l:'去打招呼，留電話',fx:{bored:-10},r:'（聽到你的聲音，安靜了）'},{l:'先放著',alt:1,fx:{bored:8},r:'（又叫了兩聲）'}]},
+ {id:'dodge',name:'還是躲開',can:d=>d>=8,w:s=>95-s.trust*.4,at:()=>22,line:'你伸手，牠還是躲開',scene:'dodge',snd:'sigh',hard:1,see:()=>'你們認識一個多星期了。',why:'信任比你想的慢，這也要演出來。',
+  ch:[{l:'把手收回來',fx:{trust:12,fear:-10},r:'（停下來，回頭看你）'},{l:'再試一次',alt:1,fx:{trust:-4,fear:8},r:'（走到房間另一頭）'}]},
+ {id:'vet',name:'不吃東西',can:d=>d>=9&&(d-1)%7<5&&!isTrip(d),w:()=>118,at:()=>14.33,line:'今天都沒有吃東西',scene:'vet',snd:'sigh',dis:1,see:d=>`${busy(d).some(b=>b[1]>14.4)?'你三點之後都沒有空。':'你下午剛好有空。'}`,why:'只談三件事：要看醫生、要請假、要付錢。不說病名。',q:'臨時要請假帶牠看醫生，工作可以嗎？',
+  ch:[{l:'請假帶牠去',fx:{trust:6},r:'（在車上一直靠著你）',rs:'請了半天假。費用先問清楚，再放進每月預算。'},{l:()=>`請${helper()}帶牠去`,fx:{},r:'（上車前回頭看了一下）',rs:()=>`${helper()}可以臨時幫忙嗎？先問問看。`,ask:1},{l:'今天走不開',alt:1,fx:{},r:'（喝了一點水，又趴下）',rs:'記下來了：這種時候需要另一個人。',gap:1}]},
+ {id:'sleep',name:'睡在腳邊',can:d=>d>=10,w:s=>s.trust>=22?112:90,at:()=>23,line:()=>S.st.trust>=22?'第一次睡在你腳邊':'睡在房門口，沒有進來',scene:()=>S.st.trust>=22?'sleep':'quiet',snd:'sigh',see:()=>'今天沒有別的事了。',why:()=>S.st.trust>=22?'這幾天你都在等牠，牠記得。':'牠想靠近，但還差一點。',ch:[{l:'不要動',fx:{trust:10,fear:-10},r:'（呼吸變慢了）'}]},
+ {id:'trip',name:'出差兩天',can:d=>d===11&&S.prof.trip,w:()=>200,at:()=>8,line:'坐進你的行李箱',scene:'trip',snd:'whine',see:()=>'行事曆接下來兩天都是忙碌。',why:'出差兩天，誰顧牠？',
+  ch:[{l:()=>`請${helper()}來顧`,fx:{},r:'（從箱子裡出來了）',rs:()=>`${helper()}接手兩天。`,cover:'helper'},{l:'找寄宿',fx:{fear:6},r:'（聞了聞陌生的墊子）',rs:'先去看過環境，再決定。',cover:'board'},{l:'還沒想到',alt:1,fx:{},r:'（沒有要出來的意思）',rs:'沒關係，留到第 14 天一起想。',q:'出差那兩天，牠要去哪裡？'}]},
+ {id:'landlord',name:'房東問了',can:d=>d>=13&&S.prof.rent,w:()=>115,at:()=>12.5,line:'房東問：你有養狗嗎？',scene:'phone',snd:'ding',see:()=>'你住的是租的房子。',why:'這件事最好在牠來之前就有答案。',
+  ch:[{l:'已經說好了',fx:{},r:'（在旁邊打了個哈欠）'},{l:'還沒問',alt:1,fx:{},r:'（看著你的手機）',rs:'留到第 14 天一起想。',q:'房東同意了嗎？'}]},
+ {id:'old',name:'牠老了',can:d=>d===14,w:()=>300,at:()=>18,line:'牠老了，走得很慢',scene:'old',snd:'sigh',see:()=>'最後一天，快轉十年。',why:'牠會比你先老。這一段可以跳過。',ch:[{l:'陪牠慢慢走',fx:{trust:10},r:'（走幾步，停下來等你）'},{l:'跳過這一段',alt:1,fx:{},r:'（虛線慢慢變淡）',scene:'quiet'}]},
+ {id:'greet',ai:1,name:'衝過來迎接',can:d=>d>=3&&!isTrip(d)&&busy(d).length>0&&!isLate(d),w:s=>40+s.trust*.5,at:d=>homeAt(d)+.02,line:'聽到鑰匙聲，衝到門口',scene:'greet',snd:'jingle',see:d=>`你 ${hm(homeAt(d))} 到家。`,why:'牠等你一整天了。',ch:[{l:'蹲下來摸摸牠',fx:{trust:8,bored:-10},r:'（尾巴停不下來）'},{l:'先把東西放下',alt:1,fx:{},r:'（跟在你腳後面繞）'}]},
+ {id:'chew',ai:1,name:'咬爛拖鞋',can:d=>d>=4&&alone(d)>=8&&!isTrip(d),w:s=>44+s.bored*.3,at:d=>homeAt(d)+.02,line:'趴在咬爛的拖鞋旁邊',scene:'chew',snd:'sigh',see:d=>`牠自己在家 ${Math.floor(alone(d))} 小時。`,why:'牠沒有事情做，拖鞋上有你的味道。',q:'牠自己在家的時候，可以做什麼？',ch:[{l:'收好，陪牠玩',fx:{bored:-25,trust:5},r:'（叼來另一隻拖鞋）'},{l:'大聲罵牠',alt:1,fx:{fear:12,trust:-6},r:'（耳朵往後，躲到桌子下）'}]},
+ {id:'thunder',ai:1,name:'怕打雷',can:d=>d>=4&&!isTrip(d),w:s=>30+s.fear*.4,at:()=>23.2,line:'打雷了，牠躲在沙發後面發抖',scene:'thunder',snd:'whine',see:()=>'窗外閃了一下。',why:'牠不知道那是什麼聲音，只知道很大聲。',ch:[{l:'陪牠待在旁邊',fx:{trust:10,fear:-10},r:'（慢慢靠到你腿邊）'},{l:'先去睡',alt:1,fx:{fear:6},r:'（在黑暗裡睜著眼睛）'}]},
+ {id:'dusk',name:'叼著牽繩',rep:1,can:d=>(d-1)%7<5&&!isLate(d)&&!isTrip(d),w:()=>50,at:d=>Math.max(18.5,homeAt(d)+.25),line:'叼著牽繩，走來走去',scene:'room',snd:'jingle',see:d=>`你 ${hm(homeAt(d))} 到家，今晚沒有別的事。`,why:'平常的一天，一樣要出門。',ch:walkChoices},
+ {id:'away',name:'你不在',rep:1,can:d=>d===12&&S.prof.trip,w:()=>200,at:()=>20,line:()=>S.done.cover?'吃完飯，看著門口':'家裡沒有人',scene:()=>S.done.cover?'quiet':'empty',snd:'',see:()=>'你在外地。',why:'你不在的時候，牠也在過日子。',ch:[{l:'知道了',fx:{},r:'（等你回來）'}]},
+ {id:'quiet',name:'安靜',rep:1,can:()=>true,w:()=>40,at:()=>20,line:d=>['翻了個身，繼續睡','聽見鑰匙聲，抬頭看了一下','把頭放在你腿上'][d%3],scene:'quiet',snd:'sigh',see:()=>'今天沒有什麼事。',why:'也可以選擇安靜。不是每天都有事。',ch:[{l:'陪牠坐一下',fx:{trust:5,bored:-5},r:'（嘆了一口氣）'}]}];
+const val=(x,d)=>typeof x==='function'?x(d):x;
+
+/* 固定劇本：沒有寫描述、或 AI 沒有回應時，用這套規則挑情節 */
+function choose(d,s){
+ const c=EV.filter(e=>(!e.ai||S.dog)&&e.can(d)&&(e.rep||!S.used.includes(e.id))).map(e=>({e,w:e.w(s)})).sort((a,b)=>b.w-a.w);
+ return{e:c[0].e,also:c.slice(1,3).map(x=>x.e.name)}}
+/* AI 每天可以挑哪些情節。有些日子一定要發生，不讓 AI 跳過 */
+const FIXDAY=/^(door|trip|away|landlord|old)$/;
+function cands(d){
+ const used=id=>S.used.includes(id);
+ if(d===1)return['door'];if(d===14)return['old'];if(isTrip(d))return[d===11?'trip':'away'];
+ if(d===13&&S.prof.rent&&!used('landlord'))return['landlord'];
+ if(d===(S.prof.trip?10:12)&&!used('vet'))return['vet'];
+ return EV.filter(e=>!FIXDAY.test(e.id)&&e.id!=='vet'&&e.can(d)&&(e.rep||!used(e.id))).map(e=>e.id)}
+/* 決定今天演什麼：AI 有寫、而且真的可以發生，才用 AI 的 */
+function decide(d,s){
+ const f=choose(d,s);if(!S.dog)return f;
+ const c=cands(d),a=S.acts[d],id=a&&c.includes(a.id)?a.id:c.length===1?c[0]:'';
+ if(!id)return f;
+ const e=EV.find(x=>x.id===id);return{e,ai:a?.id===id&&a.line?a:null,also:c.filter(x=>x!==id).slice(0,2).map(x=>EV.find(e=>e.id===x).name)}}
+
+/* ---------- 問 AI ----------
+   claude.ai 裡的頁面：用看的人自己的 Claude。正式網址：用 server.mjs。都沒有就用固定劇本。 */
+const ask1=(()=>{
+ let mode;const find=()=>mode??=(async()=>{
+  if(window.claude?.use){const s=await window.claude.use('sample').catch(()=>null);if(s)return s}
+  if(!framed&&/^http/.test(location.protocol)){const r=await fetch('api/health').then(r=>r.ok?r.json():0).catch(()=>0);if(r?.ai)return'server'}
+  return null})();
+ return async(kind,raw,signal)=>{const J=AirCore.JOBS[kind],input=J.clean(raw),m=await find();if(!input||!m){mode=undefined;throw 0}
+  if(m==='server'){const r=await fetch('api/'+kind,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(raw),signal});if(!r.ok)throw 0;return r.json()}
+  const out=J.check(await m.json(AirCore.whole(kind,input),{modelTier:'default',effort:'low',cache:false,signal}),input);if(!out)throw 0;return out}})();
+const sched=()=>Array.from({length:14},(_,i)=>{const d=i+1;return{trip:isTrip(d),out:outAt(),home:homeAt(d),alone:busy(d).length?alone(d):0}});
+const logs=()=>Object.entries(S.log).map(([d,l])=>({d:+d,line:l.line,pick:l.ask?'請幫手帶牠去':l.pick.replace(helper(),'幫手')}));
+/* 十四天分三段演，前一段的相處會影響下一段。提早問，玩的時候才不用等 */
+const ACTS=[[1,4],[5,9],[10,14]];let actP={},actGen=0;
+function askAct(n){if(!S.dog||actP[n])return;const[a,b]=ACTS[n],g=actGen,plan=[];
+ for(let d=a;d<=b;d++)if(!S.acts[d])plan.push({d,can:cands(d)});
+ if(!plan.length)return;
+ actP[n]=ask1('act',{dog:S.dog,days:sched(),plan,log:logs()}).then(r=>{if(g===actGen){Object.assign(S.acts,r);save()}}).catch(()=>{})}
+const actOf=d=>ACTS.findIndex(([a,b])=>d>=a&&d<=b);
+let endP=null;
+function askEnd(){if(!S.dog||S.end||endP)return;const{g,al}=sumFacts(),L=Object.values(S.log),q=actGen;
+ endP=ask1('end',{dog:S.dog,log:logs(),longest:al[0],longestDay:al[1],gaps:g,miss:L.filter(l=>l.miss).length,walks:L.filter(l=>l.walk).length,late:lateDays()}).then(r=>{if(q===actGen){S.end=r;save()}}).catch(()=>{}).finally(()=>{endP=null;if(q===actGen&&S.view==='sum')re()})}
+const newRun=()=>{actGen++;actP={};endP=null;Object.assign(S,{day:1,used:[],log:{},st:fresh().st,done:{},acts:{},end:null});
+ if(S.dog){const v=S.dog.drive;S.st.bored=20+(v.energy-3)*10;S.st.fear=70+(v.nerve-3)*10;S.st.trust=10+Math.max(0,v.cling-3)*6}};
+const clamp=x=>Math.max(0,Math.min(100,x));
+function live(d,h){const s={...S.st};s.out=clamp((h-(h>=outAt()?outAt():-3))*7.5);s.hungry=clamp(25+((h+5)%11)*6);s.bored=clamp(s.bored+(isLate(d)?18:4));s.fear=clamp(s.fear-3*(d-1));s.trust=clamp(s.trust+2*(d-1));return s}
+
+/* ---------- 聲音：用程式合成，沒有外部音檔 ---------- */
+let AC;const audio=()=>{try{AC??=new(window.AudioContext||webkitAudioContext)();AC.state==='suspended'&&AC.resume()}catch{}return AC};
+function noise(t,len,f,g){const n=AC.sampleRate*len|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);
+ const s=AC.createBufferSource(),q=AC.createBiquadFilter(),v=AC.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;q.Q.value=.8;v.gain.value=g;s.connect(q).connect(v).connect(AC.destination);s.start(t)}
+function tone(t,a,b,len,g,type='sine'){const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+len);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+len*.2);v.gain.linearRampToValueAtTime(.0001,t+len);o.connect(v).connect(AC.destination);o.start(t);o.stop(t+len)}
+function play(k){if(!S.sound||!k)return;if(k==='scratch')try{navigator.vibrate?.([60,50,60,50,90])}catch{}
+ if(!audio())return;const t=AC.currentTime+.03;
+ if(k==='scratch')for(let i=0;i<5;i++)noise(t+i*.15+(i>2?.25:0),.12,2300+i*160,.75);
+ if(k==='whine'){tone(t,620,900,.35,.13);tone(t+.42,880,540,.5,.12)}
+ if(k==='sigh')noise(t,.95,520,.5);
+ if(k==='jingle')for(let i=0;i<6;i++)tone(t+i*.09,2600+i%3*420,2500,.12,.05,'triangle');
+ if(k==='ding'){tone(t,1040,1035,.35,.12);tone(t+.16,1390,1380,.5,.1)}}
+
+/* ---------- 動作感測：站起來走幾步就算出門 ---------- */
+let steps=0,lastPk=0,motionOn=false;
+function onMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;motionOn=true;const m=Math.hypot(a.x,a.y,a.z),n=performance.now();
+ if(Math.abs(m-9.8)>2.2&&n-lastPk>280){lastPk=n;steps++;if(steps>=7&&run?.phase==='ask'&&run.ev.ch[0].walk){pick(0)}}}
+function askMotion(){if(framed||typeof DeviceMotionEvent==='undefined')return;const on=()=>addEventListener('devicemotion',onMotion);
+ if(DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().then(r=>r==='granted'&&on()).catch(()=>{});else on()}
+
+/* ---------- 插畫 ---------- */
+const P={
+ sit:"M5 75L8 48Q20 42 50 52L95 40L115 5L130 32L157 15L160 95Q168 160 190 188Q240 240 290 305L325 375Q345 350 378 351Q425 360 430 405Q428 455 380 467Q340 470 313 460L280 482L205 489Q185 488 180 462L150 455L125 460Q115 492 90 493L72 490L42 462L72 435Q78 330 70 300Q52 260 55 190Q60 120 45 112Z",
+ lie:"M3 103L14 94L42 97Q55 50 110 30Q160 10 240 7Q330 8 390 45Q440 90 447 145Q445 190 385 207Q330 218 285 205Q240 195 185 200L165 205Q120 198 100 208L80 205Q50 175 20 130Z",
+ walk:"M133 92L220 95L290 87Q330 65 360 35L385 5L398 18L406 14L409 40L430 72L452 84Q459 92 454 101L440 113L395 116Q380 140 360 165Q346 192 345 220L352 250L376 290L405 326L400 337L375 332L340 285L297 219L285 228Q280 260 265 290L226 319L212 317L216 302L245 283L250 225L225 210L180 195L168 202L158 235L156 266L166 294L192 318L180 328L150 312L128 285L127 240L118 220L95 240L56 262L36 290L28 318L12 325L8 310L20 288L26 250L48 232L55 160L70 130L56 98Q48 60 62 42Q88 22 115 32Q136 52 133 92Z",
+ scratch:"M40 15L85 90L102 108L125 95Q135 65 118 40L112 15L125 2L185 17L203 7L228 20L212 70L200 125L203 180L223 230L237 260L255 245Q290 235 312 275Q312 305 290 320L245 330L225 375L232 420L210 475L182 475L190 455L150 448L152 430L175 420L152 365L155 310L140 290L100 240L90 185L70 165L25 90L0 55L10 45L35 62L22 35Z"};
+const COL={sit:["M56 122Q108 152 164 112",22],lie:["M180 92Q196 130 196 172",20],walk:["M332 66Q340 104 366 138",20],scratch:["M124 98Q165 112 206 96",20]};
+const FACE={sit:i=>`<path d="M34 53Q18 58 7 50L5 70Q20 76 32 66Z" fill="${i}"/><path d="M72 58Q80 50 90 56" fill="none" stroke="${i}" stroke-width="7" stroke-linecap="round"/>`,
+ lie:i=>`<path d="M105 64L122 63L159 23Q165 40 160 89Q176 115 171 145L183 179M334 54Q300 54 282 64Q258 84 258 111Q270 145 265 154Q262 169 253 169H195M62 84Q70 90 80 84" fill="none" stroke="${i}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 103L16 95L30 98Q26 112 16 118Z" fill="${i}"/>`,
+ walk:i=>`<path d="M438 78L453 85Q459 92 454 100L443 98Z" fill="${i}"/><circle cx="414" cy="66" r="5.500" fill="${i}"/>`,scratch:()=>''};
+const COATS={黃:'#E0A55C',黑:'#3A3230',白:'#FFFDF6',棕:'#95603A',灰:'#9AA3AB'};
+/* 空氣狗是虛線；真的牠是實心 */
+function dog(k,x,y,s,{ink='#17324D',flip=0,cls='wag',coat='',fade=0}={}){
+ const dark=coat==='#3A3230',i=coat?(dark?'#FFF6E4':'#17324D'):ink,[c,w]=COL[k],wd={sit:432,lie:450,walk:460,scratch:314}[k];
+ return `<g transform="translate(${x} ${y}) scale(${s})${flip?` translate(${wd} 0) scale(-1 1)`:''}"><g class="${cls}"><path d="${P[k]}" fill="${coat||(ink==='#FFFFFF'?'#ffffff38':'#ffffff66')}" stroke="${coat?'#17324D':ink}" stroke-width="${coat?7:9}" stroke-linejoin="round" stroke-linecap="round" ${coat?'':`stroke-dasharray="${fade?'10 34':'24 19'}"`}/>${coat||k==='lie'?FACE[k](i):''}<path d="${c}" fill="none" stroke="#E4472F" stroke-width="${w}"/></g></g>`}
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+function skyAt(h){const k=[[0,'#17324D'],[5,'#2B4F75'],[6.5,'#FFC98A'],[8.5,'#8FCBE6'],[16.5,'#8FCBE6'],[18,'#F49A6A'],[19.5,'#345A84'],[24,'#17324D']];
+ for(let i=1;i<k.length;i++)if(h<=k[i][0])return mix(k[i-1][1],k[i][1],(h-k[i-1][0])/(k[i][0]-k[i-1][0]));return'#17324D'}
+const dim=h=>h>18||h<6?.2:0;
+const RAIN=(()=>{let s='';for(let y=-60;y<460;y+=62)for(let x=0;x<430;x+=54)s+=`<path d="M${x+(y*7%23)} ${y+(x*5%31)}l-7 22"/>`;return`<g class="rain" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7">${s}</g>`})();
+const PAW=(x,y,r,f)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(.55)" fill="${f}"><ellipse cx="22" cy="34" rx="14" ry="11.5"/><ellipse cx="6" cy="19" rx="5" ry="7"/><ellipse cx="16.500" cy="9" rx="5" ry="7.500"/><ellipse cx="28" cy="9" rx="5" ry="7.500"/><ellipse cx="38.500" cy="19" rx="5" ry="7"/></g>`;
+/* 場景：viewBox 是一定要完整露出的範圍，外面靠畫出界的背景補滿 */
+const svg=(b,t,box='0 56 390 404',fit='xMidYMid meet')=>`<svg viewBox="${box}" preserveAspectRatio="${fit}" role="img" aria-label="${esc(t)}">${b}</svg>`;
+const SKY=`<rect x="-3000" y="-900" width="6400" height="1400" fill="var(--sky)"/>`;
+const door=(x='')=>`${SKY}<rect x="222" y="42" width="3200" height="380" fill="#F7F1DF"/><path d="M206 42L390 -14H3400V42Z" fill="#17324D"/><path d="M258 422V116Q258 80 296 80H414Q452 80 452 116V422Z" fill="#E4472F"/><path d="M284 262V130Q284 108 306 108H404Q426 108 426 130V262Z" fill="#B93220"/><path d="M-3000 410H-900Q120 392 390 414H3400V900H-3000Z" fill="#2F7F78"/>${x}<circle cx="282" cy="298" r="10" fill="#FFD24A"/>`;
+const room=()=>`<rect x="-3000" y="-900" width="6400" height="1400" fill="#FFD24A"/><rect x="-3000" y="-900" width="6400" height="1400" fill="#17324D" style="opacity:var(--dim,0)"/><rect x="34" y="62" width="122" height="142" rx="8" fill="#fff"/><rect x="44" y="72" width="102" height="122" fill="var(--sky)"/><path d="M95 72V194M44 132H146" stroke="#fff" stroke-width="7"/><rect x="-3000" y="350" width="6400" height="700" fill="#E08A3C"/><path d="M-3000 350H3400" stroke="#17324D" stroke-width="5"/>`;
+const sofa=`<rect x="176" y="222" width="190" height="130" rx="26" fill="#C73A24"/><rect x="150" y="288" width="242" height="82" rx="24" fill="#E4472F"/><path d="M176 370V390M366 370V390" stroke="#17324D" stroke-width="10" stroke-linecap="round"/>`;
+const hill=`${SKY}<path d="M-3000 330H-900Q-200 250 100 310T500 300T1300 330H3400V900H-3000Z" fill="#5BA79C"/><path d="M-3000 382H-900Q100 356 390 380H3400V900H-3000Z" fill="#2F7F78"/>`;
+const SC={
+ door:(c)=>svg(door(`<ellipse cx="146" cy="440" rx="112" ry="13" fill="#22655F"/>${dog('sit',46,192,.5,{ink:'#FFFFFF',coat:c})}<path d="M126 254C178 320 226 352 280 300" fill="none" stroke="#E4472F" stroke-width="5" stroke-linecap="round"/>`),'門口坐著一隻狗，牽繩掛在門把上'),
+ rain:()=>svg(door(`${[-864,-432,0,432,864].map(x=>`<g transform="translate(${x} 0)">${RAIN}</g><g transform="translate(${x} 558)">${RAIN}</g><g transform="translate(${x} -558)">${RAIN}</g>`).join('')}<ellipse cx="146" cy="440" rx="112" ry="13" fill="#22655F"/>${dog('sit',46,192,.5,{ink:'#FFFFFF'})}<path d="M126 254C178 320 226 352 280 300" fill="none" stroke="#E4472F" stroke-width="5" stroke-linecap="round"/>`),'下雨的門口，虛線狗坐著看牽繩'),
+ scratch:()=>svg(door(`<ellipse cx="196" cy="440" rx="70" ry="11" fill="#22655F"/>${dog('scratch',118,176,.55,{ink:'#FFFFFF',flip:1,cls:'claw'})}`),'虛線狗站起來抓門'),
+ note:()=>svg(door(`${dog('sit',46,192,.5,{ink:'#FFFFFF'})}<g transform="rotate(-4 330 190)"><rect x="282" y="130" width="96" height="106" fill="#FFF6D6"/><rect x="314" y="122" width="32" height="16" fill="#8FCBE6"/><text x="330" y="166" font-size="17" text-anchor="middle" fill="#17324D">你的狗</text><text x="330" y="190" font-size="17" text-anchor="middle" fill="#17324D">叫了</text><text x="330" y="214" font-size="17" text-anchor="middle" fill="#17324D">一下午</text></g>`),'門上貼著鄰居的紙條'),
+ room:()=>svg(room()+dog('walk',70,232,.5)+`<path d="M285 282C310 330 250 372 200 398H120" fill="none" stroke="#E4472F" stroke-width="6" stroke-linecap="round"/>`,'客廳裡，虛線狗叼著牽繩'),
+ hide:()=>svg(room()+dog('sit',200,166,.36,{cls:''})+sofa,'只有耳朵和頭露在沙發後面'),
+ dodge:()=>svg(room()+dog('walk',170,212,.46)+`<path d="M-60 470L40 372Q60 352 88 350L122 346Q134 348 130 360L112 366L140 372Q150 380 138 388L104 396L60 440L20 500Z" fill="#F3C39A"/><path d="M-470 900L-20 400L52 446L-216 900Z" fill="#2F7F78"/>`,'一隻手伸過去，虛線狗走開'),
+ greet:()=>svg(room()+`<ellipse cx="190" cy="436" rx="70" ry="10" fill="#B86A28"/>`+dog('scratch',112,170,.55,{flip:1,cls:'claw'}),'虛線狗站起來撲向你'),
+ chew:()=>svg(room()+`<ellipse cx="200" cy="392" rx="170" ry="26" fill="#C73A24"/>${dog('lie',20,276,.5,{cls:''})}<g transform="translate(268 352) rotate(12)"><path d="M0 14Q4 0 26 2L60 4L54 12L64 16L56 22L62 28Q30 34 10 30Q-2 26 0 14Z" fill="#8FCBE6"/><path d="M8 12Q22 -8 38 6L34 12L40 18Z" fill="#17324D"/></g><path d="M250 402l10 4M284 408l9-5M344 398l8 6M322 412l12 1" stroke="#8FCBE6" stroke-width="7" stroke-linecap="round"/>`,'虛線狗趴著，旁邊是咬爛的拖鞋'),
+ thunder:()=>svg(room()+`<path d="M106 74L78 128H98L84 186L126 116H104L122 74Z" fill="#FFF6D6"/>`+dog('sit',200,166,.36,{cls:'',ink:'#FFFFFF'})+sofa,'窗外閃電，虛線狗躲在沙發後面'),
+ vet:()=>svg(room()+dog('lie',34,268,.5,{cls:''})+`<ellipse cx="318" cy="372" rx="42" ry="11" fill="#95603A"/><path d="M274 372H362L350 406H286Z" fill="#8FCBE6"/>`,'碗是滿的，虛線狗趴在旁邊沒有吃'),
+ meet:()=>svg(room()+`<ellipse cx="258" cy="420" rx="124" ry="18" fill="#C73A24"/>`+dog('sit',164,186,.48),'一隻虛線狗坐在客廳裡看著你'),
+ sleep:()=>svg(room()+`<path d="M-900 330H3400V900H-3000Z" fill="#8FCBE6"/><path d="M230 330Q262 262 300 300Q332 262 366 306L430 326H3400V900H140Z" fill="#6FB4D4"/><path d="M-3000 330H3400" stroke="#fff" stroke-width="16"/>${dog('lie',24,262,.44)}`,'虛線狗睡在你的腳邊'),
+ trip:()=>svg(room()+`<rect x="70" y="236" width="250" height="110" rx="16" fill="#17324D"/><rect x="82" y="248" width="226" height="86" rx="8" fill="#2F7F78"/>${dog('sit',118,176,.38)}<rect x="58" y="342" width="274" height="66" rx="16" fill="#17324D"/><path d="M58 366H332" stroke="#FFD24A" stroke-width="5"/>`,'虛線狗坐在打開的行李箱裡'),
+ phone:()=>svg(room()+dog('sit',20,196,.44)+`<rect x="206" y="120" width="158" height="286" rx="26" fill="#17324D"/><rect x="215" y="129" width="140" height="268" rx="18" fill="#fff"/><text x="285" y="164" text-anchor="middle" font-size="17" fill="#17324D">房東</text><rect x="226" y="184" width="118" height="62" rx="18" fill="#D3ECF7"/><text x="285" y="210" text-anchor="middle" font-size="17" fill="#17324D">你有</text><text x="285" y="233" text-anchor="middle" font-size="17" fill="#17324D">養狗嗎？</text>`,'手機上房東問你有沒有養狗'),
+ walk:(c)=>svg(hill+PAW(52,424,70,'#8FCBE6')+PAW(96,414,70,'#8FCBE6')+dog('walk',92,226,.55,{ink:'#FFFFFF',coat:c})+`<path d="M284 282C330 240 360 180 420 130L1300 -603" fill="none" stroke="#E4472F" stroke-width="6" stroke-linecap="round"/>`,'出門散步，牽繩往前拉'),
+ old:()=>svg(hill+dog('walk',92,232,.53,{ink:'#FFFFFF',fade:1,cls:''})+`<path d="M276 284C316 312 366 260 420 190L1300 -951" fill="none" stroke="#E4472F" stroke-width="6" stroke-linecap="round"/>`,'傍晚，變淡的虛線狗慢慢走'),
+ quiet:(c)=>svg(room()+`<ellipse cx="200" cy="392" rx="170" ry="26" fill="#C73A24"/>${dog('lie',84,278,.52,{coat:c})}`,'狗趴在墊子上'),
+ homehide:(c)=>svg(room()+dog('sit',200,166,.36,{cls:'',coat:c})+sofa,'牠躲在沙發後面'),
+ homesit:(c)=>svg(room()+`<ellipse cx="270" cy="410" rx="116" ry="16" fill="#C73A24"/>`+dog('sit',182,186,.45,{coat:c}),'牠坐在客廳看著你'),
+ empty:()=>svg(room()+`<ellipse cx="200" cy="392" rx="170" ry="26" fill="#C73A24"/><ellipse cx="200" cy="388" rx="104" ry="13" fill="#A82E1B"/>`,'空的墊子')};
+const I={on:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/><path d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+ off:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>',
+ menu:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg>'};
+
+/* ---------- 時間軸：你的忙碌，牠的等待 ---------- */
+function timeline(d,h){
+ const X=t=>Math.max(0,Math.min(1,(t-6)/18))*330+30,b=busy(d),o=outAt(),tr=isTrip(d);
+ let s=[6,12,18,24].map(t=>`<path d="M${X(t)} 6V78" stroke="#D3E4EC" stroke-width="1.500"/><text x="${X(t)}" y="94" text-anchor="${t===6?'start':t===24?'end':'middle'}">${String(t).padStart(2,'0')}</text>`).join('');
+ s+=b.map(([u,v])=>v>6?`<rect x="${X(u)}" y="8" width="${Math.max(2,X(v)-X(u)-1.500)}" height="24" rx="5" fill="#B9DBEA"/>${X(v)-X(u)>40?`<text x="${X(u)+7}" y="24.500" style="fill:#17324D">${tr?'出差':'忙碌'}</text>`:''}`:'').join('');
+ const from=tr?6:h>o?o:6,n=X(h),f=X(from),k=Math.min(1,(h-from)/12)*34;
+ if(h>from)s+=`<path d="M${f} 76V73Q${f+(n-f)*.6} ${74-k*.35} ${n} ${74-k}V76Z" fill="#E4472F"/>`;
+ s+=`<text x="0" y="25">你</text><text x="0" y="72">牠</text><path d="M${n} 2V80" stroke="#17324D" stroke-width="3" stroke-linecap="round"/>`;
+ return `<svg class="tl" viewBox="0 0 364 98" role="img" aria-label="從早上六點到午夜：上面是你的忙碌時段，下面是距離上次出門的時間，越久越高。現在 ${hm(h)}">${s}</svg>`}
+
+/* ---------- 十四天 ---------- */
+let run=null,raf=0,timer=0;
+const stop=()=>{cancelAnimationFrame(raf);clearTimeout(timer);clearInterval(run?.nag)};
+function startDay(){
+ stop();const d=S.day,me=run={d,ev:EV.at(-1),also:[],at:20,h:6,phase:'pass',s:live(d,20)};
+ /* AI 還在寫的話，最多等 9 秒，之後用固定劇本 */
+ if(S.dog&&!S.acts[d])askAct(actOf(d));
+ const p=S.dog&&!S.acts[d]&&cands(d).length>1&&actP[actOf(d)];
+ if(p){draw();scrollTo(0,0);let go=0;const on=()=>{if(!go&&run===me&&run.phase==='pass'){go=1;clearTimeout(timer);begin(d)}};p.then(on);timer=setTimeout(on,9000)}
+ else begin(d)}
+function begin(d){
+ const{e,ai,also}=decide(d,live(d,20)),at=val(e.at,d);
+ run={d,ev:e,ai,also,at,h:Math.min(6,at-.2),phase:'pass',s:live(d,at)};
+ draw();scrollTo(0,0);
+ const t0=performance.now(),from=run.h,dur=calm.matches?500:1500+90*Math.max(0,at-from);
+ const tick=n=>{if(run.phase!=='pass')return;const k=Math.min(1,(n-t0)/dur);run.h=from+(at-from)*k;clock();if(k<1)raf=requestAnimationFrame(tick);else ask()};
+ raf=requestAnimationFrame(tick)}
+function clock(){const c=$('#clk');if(!c)return;c.textContent=hm(run.h);$('#tl').innerHTML=timeline(run.d,run.h);const sc=$('.scene').style;sc.setProperty('--sky',skyAt(run.h));sc.setProperty('--dim',dim(run.h))}
+function ask(){run.phase='ask';run.h=run.at;steps=0;draw();play(run.ev.snd);let n=0;run.nag=setInterval(()=>{if(++n>3)return clearInterval(run.nag);play(run.ev.snd)},6500)}
+function pick(i){
+ if(run?.phase!=='ask')return;clearInterval(run.nag);
+ const{ev,d}=run,c=ev.ch[i];for(const k in c.fx)S.st[k]=clamp(S.st[k]+c.fx[k]);
+ S.used.push(ev.id);S.log[d]={id:ev.id,line:run.ai?.line||val(ev.line,d),at:run.at,pick:val(c.l,d),walk:!!c.walk,miss:!!c.miss,gap:!!c.gap,ask:!!c.ask,hard:!!ev.hard};
+ S.done.q??={};for(const q of[ev.q,c.q])if(q)S.done.q[q]=false;
+ if(c.cover)S.done.cover=c.cover;
+ if(d===3)askAct(1);if(d===8)askAct(2);if(d===14)askEnd();
+ run.phase='end';run.c=c;run.re=run.ai?.react?.[i]?`（${run.ai.react[i]}）`:val(c.r,d);play(c.walk?'jingle':'');save();draw();
+ timer=setTimeout(next,calm.matches?6000:3400)}
+function next(){stop();if(S.day>=14){run=null;S.view='sum';save();draw();scrollTo(0,0);return}S.day++;save();startDay()}
+function pauseIt(){if(!run)return;const was=run.phase;stop();run.phase='hold';
+ $('#dlg').innerHTML=`<div class="col"><h2>先暫停。</h2><p>真的不行的時候，按一下就好。<br>但真的狗，不能暫停。</p><button class="b" data-a="resume">繼續第 ${S.day} 天</button><button class="b w" data-a="menu">其他</button></div>`;run.was=was;$('#dlg').showModal()}
+function resume(){$('#dlg').close();if(!run)return;if(run.was==='end')return next();if(run.was==='ask'){run.phase='ask';draw();return}startDay()}
+
+function vSim(){
+ const{d,ev,ai,phase,s,c,also}=run,wd=W[(d-1)%7],end=phase==='end';
+ const scene=phase==='pass'?(isTrip(d)&&!S.done.cover&&d===12?'empty':'quiet'):end&&c.scene?c.scene:val(ev.scene,d);
+ const feel=[['想出門',s.out],['肚子餓',s.hungry],['無聊',s.bored],['害怕',s.fear],['信任你',s.trust]];
+ return `<div class="stage"><div class="scene" style="--sky:${skyAt(run.h)};--dim:${dim(run.h)}">${SC[scene]()}</div><section class="panel">
+ <div class="top"><span>第 ${d} 天　星期${wd}　<span id="clk">${hm(run.h)}</span></span><span class="tools"><button class="ic" data-a="sound" aria-label="${S.sound?'關掉聲音':'打開聲音'}">${S.sound?I.on:I.off}</button><button class="ic" data-a="pause" aria-label="暫停">${I.pause}</button></span></div>
+ <h1 aria-live="polite">${phase==='pass'?'……':end?esc(run.re):`（${esc(ai?.line||val(ev.line,d))}）`}</h1>
+ <div id="tl">${timeline(d,run.h)}</div>
+ ${phase==='pass'?'<div style="min-height:122px"></div>':end?`<p>${esc(val(c.rs,d)||'')}</p>${ev.dis?`<p class="tip">${DIS}</p>`:''}<button class="b w" data-a="next">${d<14?`到第 ${d+1} 天`:'看看這兩個星期'}</button>`:
+ `<div class="row">${ev.ch.map((x,i)=>`<button class="b ${x.alt?'w':''}" data-a="pick:${i}">${esc(val(x.l,d))}</button>`).join('')}</div>
+ ${ev.ch[0].walk&&motionOn?'<p class="note">也可以真的站起來走幾步，手機會知道。</p>':''}${ev.dis?`<p class="tip">${DIS}</p>`:''}
+ <details ${innerWidth>=860?'open':''}><summary>牠在想什麼</summary><div class="feel">${feel.map(([n,v])=>`<span style="font-size:${(14+v*.2).toFixed(0)}px">${n}</span>`).join('')}</div>
+ <dl><dt>看見</dt><dd>${esc(ai?.see||val(ev.see,d))}</dd><dt>考慮</dt><dd>${also.length?`也想過「${also.map(esc).join('」「')}」。`:'今天只有這一段合適。'}</dd><dt>決定</dt><dd>${esc(ai?.why||val(ev.why,d))}</dd></dl>${S.dog?`<p class="note">${ai?'這一段由 AI 依你的狗和作息挑選、改寫。':'這一段用審過的固定劇本。'}</p>`:''}</details>`}
+ </section></div>`}
+
+/* ---------- 封面、開始前 ---------- */
+/* 封面構圖跟著畫面比例走：越寬，狗越往右，左邊留給字 */
+const coverBox=()=>{const r=innerWidth/innerHeight,w=Math.round(Math.max(390,830*r));return wide()?'-470 -30 890 480':`${390-w} -190 ${w} 830`};
+addEventListener('resize',()=>{if(S.view==='cover')$('.cover>svg')?.setAttribute('viewBox',coverBox())});
+const vCover=()=>`<div class="cover">${svg(door(`${innerWidth>600?`<g opacity=".25"><g transform="translate(-432 0)">${RAIN}</g><g transform="translate(-864 0)">${RAIN}</g></g>`:''}${RAIN}<ellipse cx="146" cy="440" rx="112" ry="13" fill="#22655F"/>${dog('sit',46,192,.5,{ink:'#FFFFFF'})}<path d="M126 254C178 320 226 352 280 300" fill="none" stroke="#E4472F" stroke-width="5" stroke-linecap="round"/>`),'下雨的門口，一隻虛線畫的狗戴著紅項圈',coverBox(),'xMidYMax slice')}
+ <div class="hi"><h1>空氣狗</h1><p>領養之前，<br>先養一隻看不見的狗。</p></div>
+ <div class="go">${S.home?`<button class="b" data-a="go:home">回到${esc(S.home.name||'牠')}那裡</button>`:Object.keys(S.log).length?`<button class="b" data-a="${S.log[14]?'go:sum':'cont'}">${S.log[14]?'看我們的兩個星期':`繼續第 ${S.day} 天`}</button>`:''}
+ <button class="b ${S.home||Object.keys(S.log).length?'w':''}" data-a="go:setup">${Object.keys(S.log).length?'重新開始十四天':'開始十四天'}</button>${S.home?'':'<button class="b w" data-a="go:adopt">真的牠已經到家了</button>'}</div></div>`;
+
+const WISH=[['想要熱情的','想養一隻會撲上來迎接我的黃金。我一個人住，下班想要有人陪。'],['想要安靜的','想養一隻安靜的小狗，我工作的時候牠會自己睡覺，不要亂叫。'],['想帶去爬山','想養一隻精力很好的狗，週末一起去爬山，平日牠可以自己在家等我。']];
+/* ---------- 見到牠 ---------- */
+let meet='',meetCtl=null;
+async function make(){meetCtl?.abort();const c=meetCtl=new AbortController();meet='wait';S.dog=null;S.view='meet';draw();scrollTo(0,0);
+ try{const g=await ask1('dog',{wish:S.wish,days:sched(),rent:S.prof.rent},c.signal);if(c.signal.aborted)return;S.dog=g;newRun();save();meet='ok';askAct(0)}catch{if(c.signal.aborted)return;meet='fail'}
+ if(S.view==='meet'){draw();scrollTo(0,0);if(meet==='ok')play('jingle')}}
+function vMeet(){const g=S.dog;
+ return `<div class="stage"><div class="scene" style="--sky:#8FCBE6">${g?SC.meet():SC.empty()}</div><section class="panel" aria-live="polite">${g?`<p>你的空氣狗</p><h1>${esc(g.intro)}</h1><div class="traits">${g.traits.map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+ <p>怕${esc(g.fear)}。${esc(g.habit)}。</p><div class="vs"><div class="want"><small>你想的</small>${esc(g.want)}</div><div class="real"><small>你的日子</small>${esc(g.real)}</div></div>
+ <button class="b r" data-a="cont">就是牠，開始十四天</button><button class="b w" data-a="make">換一隻</button><p class="note">牠的個性是 AI 依你寫的話想出來的。真的狗，每一隻都不一樣。</p>`
+ :meet==='fail'?`<h1>牠還沒有來</h1><p>現在連不到 AI。可以再試一次，或先用固定劇本走完十四天。</p><button class="b" data-a="make">再試一次</button><button class="b w" data-a="plain">用固定劇本開始</button>`
+ :`<h1 class="wait">牠正在過來</h1><p>AI 在讀你寫的話，和你的作息對一對。通常不到一分鐘。</p><button class="b w" data-a="plain">不等了，用固定劇本</button>`}</section></div>`}
+function vSetup(){const p=S.prof;return `<div class="page"><header class="head"><div class="in"><h1>先說說你想養的狗，<br>和你平常的日子</h1></div></header><form class="body" id="fs"><div class="in col" style="gap:26px">
+ <div><label class="lab" for="wish">你想養什麼樣的狗？</label><textarea class="wish" id="wish" maxlength="200" placeholder="例如：想養一隻會撲上來迎接我的黃金。我一個人住，晚上喜歡安靜。">${esc(S.wish)}</textarea><div class="chips" style="margin-top:10px">${WISH.map((w,i)=>`<button type="button" data-a="wish:${i}">${w[0]}</button>`).join('')}</div><p class="note" style="margin-top:10px">寫了，AI 會生出一隻專屬於你的空氣狗。只會送出這段話、下面的作息、住租的還是自己家，還有牠和你這十四天的紀錄。不要寫姓名、地址或電話。<br>空著也可以，牠會照固定劇本走，什麼都不會送出去。</p></div>
+ <div class="row"><div><label class="lab" for="wake">幾點起床</label><input type="time" id="wake" value="${esc(p.wake)}" required></div><div><label class="lab" for="start">幾點開始忙</label><input type="time" id="start" value="${esc(p.start)}" required></div><div><label class="lab" for="end">幾點結束</label><input type="time" id="end" value="${esc(p.end)}" required></div></div>
+ <fieldset><legend>哪幾天常常晚回家？</legend><div class="pick wk7">${[...W].map((w,i)=>`<label><input type="checkbox" name="late" id="l${i}" value="${i}" ${p.late.includes(i)?'checked':''}><span>${w}</span></label>`).join('')}</div></fieldset>
+ <div class="tip"><label class="lab" for="ics">或是用你真的行事曆</label><input type="file" id="ics" accept=".ics,text/calendar" style="max-width:100%"><p class="note" id="icsn" style="margin-top:8px">${p.ics?'已經讀進行事曆。忙碌時段會取代上面的時間。':'從 Google 或 Apple 行事曆匯出的 .ics 檔。只讀忙碌時段，不讀標題，檔案不會離開這台裝置。'}</p>${p.ics?'<button type="button" class="b w" data-a="noics" style="background:#fff;margin-top:8px">不用行事曆了</button>':''}</div>
+ <fieldset><legend>這兩個星期會出遠門嗎？</legend><div class="pick"><label><input type="radio" name="trip" id="t1" value="1" ${p.trip?'checked':''}><span>會，兩天</span></label><label><input type="radio" name="trip" id="t0" value="0" ${p.trip?'':'checked'}><span>不會</span></label></div></fieldset>
+ <fieldset><legend>現在住的地方</legend><div class="pick"><label><input type="radio" name="rent" id="r1" value="1" ${p.rent?'checked':''}><span>租的</span></label><label><input type="radio" name="rent" id="r0" value="0" ${p.rent?'':'checked'}><span>自己家</span></label></div></fieldset>
+ <div><label class="lab" for="helper">臨時可以拜託誰？</label><input id="helper" value="${esc(p.helper)}" placeholder="例如：妹妹。還沒想到可以空著" maxlength="12" autocomplete="off"></div>
+ <button class="b r">牠來了</button><p class="note">十四天會濃縮成大約三分鐘，天氣是劇本安排的。牠會發出聲音，可以隨時關掉。</p></div></form></div>`}
+
+/* ---------- 第 14 天 ---------- */
+function twoWeeks(){const o=outAt(),r=[];
+ for(let d=1;d<=14;d++){const l=S.log[d]||{};let k='',a=0,b=0,t='';
+  if(isTrip(d)){a=0;b=24;k=S.done.cover?'cov':'gap';t=S.done.cover==='helper'?helper():S.done.cover?'寄宿':'出差'}
+  else if(isLate(d)){a=o;b=homeAt(d);k='gap';t=`${Math.floor(b-a)} 小時`}
+  else if(l.gap){a=l.at;b=homeAt(d)||20;k='gap';t='看醫生'}
+  else if(busy(d).length){a=o;b=homeAt(d);k='day'}
+  r.push({d,a,b,k,t})}
+ return r}
+function bars(){return `<div class="bars"><span></span><div class="axis"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>${twoWeeks().map(x=>`${x.d===8?'<span class="wk"></span>':''}<span>${W[(x.d-1)%7]}</span><div class="bar">${x.k?`<i class="${x.k}" style="left:${x.a/.24}%;width:${(x.b-x.a)/.24}%">${esc(x.t)}</i>`:''}</div>`).join('')}</div>
+ <div class="key"><span><i class="gap"></i>需要有人幫忙</span><span><i class="cov"></i>有人接手</span><span><i class="day"></i>白天自己在家</span></div>`}
+function sumFacts(){const t=twoWeeks(),g=t.filter(x=>x.k==='gap').length,al=t.filter(x=>x.k&&!isTrip(x.d)&&x.t!=='看醫生').map(x=>[Math.floor(x.b-x.a),x.d]).sort((a,b)=>b[0]-a[0]||/^(late|chew)$/.test(S.log[b[1]]?.id)-/^(late|chew)$/.test(S.log[a[1]]?.id))[0]||[0,1];return{g,al}}
+const NEXT=[['adopt','帶牠回家'],['foster','先當三個月的中途'],['calm','找一隻安靜的成犬'],['cat','也許更適合一隻貓'],['notnow','現在，還不是時候']];
+const NTX={foster:'中途是真的照顧，也有結束的日子。可以先問附近收容所有沒有短期寄養。',calm:'成犬的個性比較看得出來。跟收容所說你的作息，請他們介紹。',cat:'貓不用出門散步，但一樣需要人在。去看看，坐久一點。',notnow:'這也是負責任的答案。這兩個星期會留在這裡，等你想再看的時候。'};
+const lateDays=()=>[...new Set(twoWeeks().filter(x=>x.k==='gap'&&!isTrip(x.d)).map(x=>'星期'+W[(x.d-1)%7]))];
+function vSum(){const{g,al}=sumFacts(),q=Object.entries(S.done.q||{}),hs=Object.entries(S.log).filter(([,l])=>l.hard);
+ const lateD=lateDays(),D=S.dog,E=S.end;
+ return `<div class="page"><header class="head"><div class="in"><p>第 14 天</p><h1>你和牠的兩個星期</h1><svg viewBox="0 0 450 215" aria-hidden="true" style="position:absolute;right:14px;bottom:-2px;width:104px">${dog('lie',0,0,1,{cls:''})}</svg></div></header>
+ <div class="body"><div class="in col" style="gap:28px">
+ <div class="stat"><div><b>${al[0]} 小時</b>最久的一次，第 ${al[1]} 天等你回家</div><div><b>${g} 天</b>需要有人幫忙</div></div>
+ ${D?`<section class="col" style="gap:12px"><h2>你想的，和你的日子</h2><div class="vs"><div class="want"><small>你想的</small>${esc(D.want)}</div><div class="real"><small>這兩個星期</small>${E?.gap?esc(E.gap):`有 ${g} 天需要有人幫忙。最久的一次，牠等了 ${al[0]} 小時。`}</div></div>${endP?'<p class="note wait">AI 正在回想這兩個星期</p>':''}</section>`:''}
+ <section class="col" style="gap:12px">${bars()}</section>
+ <section class="col" style="gap:10px"><h2>可以找誰幫忙</h2><p>${g?`${lateD.length?`${lateD.join('、')}你比較晚回家，`:''}${S.prof.helper?`可以先問${esc(helper())}，`:'可以先問住附近的家人朋友，'}或是找遛狗服務，請人在傍晚來一趟。`:'這兩個星期都有人顧。先跟幫手說好，臨時有事才找得到人。'}</p></section>
+ ${q.length?`<section class="col" style="gap:10px"><h2>還沒有答案的事</h2><ul class="q">${q.map(([k,v],i)=>`<li><label><input type="checkbox" id="q${i}" data-q="${esc(k)}" ${v?'checked':''}><span>${esc(k)}</span></label></li>`).join('')}</ul></section>`:''}
+ ${E?.ask?`<section class="col" style="gap:10px"><h2>可以這樣跟收容所說</h2><p class="tip" id="asktx">${esc(E.ask)}</p><button class="b w" data-a="copyask">複製這段話</button><p class="note">AI 依你的紀錄寫的，先看過、改成你自己的話再用。</p></section>`:''}
+ <button class="b r" data-a="go:card">建立牠的交接卡</button>
+ ${hs.length?`<section class="col" style="gap:8px"><h2>牠不想理你的日子</h2>${hs.map(([d,l])=>`<p>第 ${d} 天，${esc(l.line)}。</p>`).join('')}<p class="note">真的牠來了以後，也會有這種日子。</p></section>`:''}
+ <section class="col" style="gap:10px"><h2>接下來</h2><p>沒有及格，也沒有不及格。</p><div class="chips">${NEXT.map(([k,t])=>`<button data-a="nx:${k}" aria-pressed="${S.done.nx===k}">${t}</button>`).join('')}</div>${NTX[S.done.nx]?`<p class="tip">${NTX[S.done.nx]}</p>`:''}</section>
+ <p class="note">${DIS}</p>
+ <div class="row"><button class="b w" data-a="go:cover">回到封面</button><button class="b w" data-a="wipe">刪除全部紀錄</button></div>
+ </div></div>${S.home?tabs('sum'):''}</div>`}
+
+/* ---------- 交接卡 ---------- */
+const CF=[['who','誰接手','名字和電話'],['eat','吃什麼','牌子、一次多少、一天幾次'],['walk','散步','幾點、走哪裡'],['fear','怕什麼','例如：雷聲、雨傘、陌生人的手'],['vet','看醫生','醫院名稱、電話、病歷號'],['more','還有','睡哪裡、喜歡什麼、鑰匙在哪']];
+function cardInit(){const c=S.card;if(c.init)return;c.init=1;c.name??=S.home?.name||'';if(S.prof.helper&&!c.who)c.who=S.prof.helper;
+ const w=Object.values(S.log).filter(l=>l.walk).map(l=>l.at).sort((a,b)=>a-b);if(w.length&&!c.walk)c.walk=`早上 ${hm(outAt())} 前，晚上 ${hm(w.at(-1))} 左右`;save()}
+const cardText=()=>[`${S.card.name||'牠'}的交接卡`,...CF.filter(([k])=>S.card[k]).map(([k,l])=>`${l}：${S.card[k]}`)].join('\n');
+function vCard(){cardInit();const c=S.card;return `<div class="page" style="background:var(--sky)"><div class="tagwrap"><div class="strap" aria-hidden="true"></div><div class="tag">
+ <input class="nm" id="c-name" data-c="name" value="${esc(c.name)}" placeholder="牠的名字" aria-label="牠的名字" maxlength="12" autocomplete="off">
+ <p style="text-align:center;margin-bottom:14px">如果有一天，我不能照顧牠</p>
+ ${CF.map(([k,l,h])=>`<div class="f"><label for="c-${k}">${l}</label><textarea id="c-${k}" data-c="${k}" rows="1" placeholder="${h}">${esc(c[k]||'')}</textarea></div>`).join('')}</div></div>
+ <div class="body noprint" style="background:#fff"><div class="in col"><p>寫完就給接手的人一份。電話換了，記得回來改。</p><div class="row"><button class="b" data-a="copy">複製文字</button>${framed?'':`${navigator.share?'<button class="b w" data-a="share">傳給對方</button>':''}<button class="b w" data-a="print">列印</button>`}</div>${S.home?'':`<button class="b w" data-a="go:${S.log[14]?'sum':'cover'}">回上一頁</button>`}</div></div>${S.home?tabs('card'):''}</div>`}
+
+/* ---------- 真的牠到家 ---------- */
+let coat='黃';
+const vAdopt=()=>`<div class="stage"><div class="scene" id="ascene" style="--sky:#8FCBE6">${SC.door(COATS[coat])}</div><form class="panel" id="fa"><h1>第 15 天，<br>換真的牠。</h1><p>虛線變成實心了。</p>
+ <div><label class="lab" for="hname">牠叫什麼名字？</label><input id="hname" value="${esc(S.card.name||'')}" maxlength="12" required autocomplete="off"></div>
+ <div><label class="lab" for="hdate">哪一天到家？</label><input type="date" id="hdate" value="${ymd(new Date())}" required></div>
+ <div><span class="lab">牠是什麼顏色？</span><div class="chips">${Object.entries(COATS).map(([n,c])=>`<button type="button" class="sw" data-a="coat:${n}" aria-label="${n}色" aria-pressed="${coat===n}" style="background:${c};box-shadow:${coat===n?'0 0 0 3px #fff,0 0 0 7px #17324D':'inset 0 0 0 2px #17324D'}"></button>`).join('')}</div></div>
+ <button class="b r">歡迎回家</button><button type="button" class="b w" data-a="go:${S.log[14]?'sum':'cover'}">再想一下</button></form></div>`;
+const tabs=k=>`<nav class="tabs noprint" aria-label="主要頁面">${[['home','今天'],['card','交接卡'],...(S.log[14]?[['sum','那兩個星期']]:[['cover','封面']])].map(([v,t])=>`<button data-a="go:${v}" ${k===v?'aria-current="page"':''}>${t}</button>`).join('')}</nav>`;
+const homeDay=()=>{const[y,m,d]=S.home.date.split('-').map(Number),n=new Date();return Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(y,m-1,d))/864e5)+1};
+let peek=0;
+const was=id=>{const e=Object.entries(S.log).find(([,l])=>l.id===id);return e?`空氣狗第 ${e[0]} 天也是這樣。`:''};
+const PH=[
+ [3,'先讓牠躲著',()=>`牠可能躲起來、不看你、不想玩。水和安靜的角落準備好，坐在旁邊就好。${was('hide')}`,'homehide'],
+ [8,'最難的一個星期',()=>`覺得後悔、覺得累，很多人都有。美國一間收容所追蹤到的 29 隻退回犬，有一半在 8 天內離開新家。撐不住的時候，先找人幫忙。`,'homehide'],
+ [21,'牠開始認得你們的作息',()=>`散步和吃飯固定在差不多的時間，牠會比較安心。伸手牠還會躲，也不用急。${was('dodge')}`,'quiet'],
+ [90,'慢慢變成日常',()=>`新鮮感過了，下雨天還是要出門。看看下面的輪值表，哪一格一直是空的？`,'homesit'],
+ [1e9,'牠在家了',()=>`三個月了。交接卡上的電話和習慣，可能已經不一樣，回去改一下。`,'homesit']];
+const duty0=()=>Array.from({length:7},(_,i)=>{const b=busy(i+1),wk=b.length>0;return[1,wk?0:1,isLate(i+1)?0:1]});
+function vHome(){const H=S.home,n=homeDay(),day=peek||n,ph=PH.find(p=>day<=p[0]),now=new Date(),h=now.getHours()+now.getMinutes()/60,wd=(now.getDay()+6)%7,today=H.log.filter(l=>ymd(new Date(l.t))===ymd(now)),nm=esc(H.name),empty=H.duty.flat().filter(x=>!x).length,ate=today.some(l=>l.k==='沒有吃');
+ return `<div class="page"><div class="homescene" style="--sky:${skyAt(h)};--dim:${dim(h)}">${H.out?SC.walk(COATS[H.coat]):SC[ph[3]](COATS[H.coat])}<div class="bub">${n<1?`${nm}還有 ${1-n} 天到家`:`${nm}到家<b>第 ${day} 天</b>`}</div><button class="ic" data-a="menu" aria-label="選單" style="position:absolute;right:16px;top:16px">${I.menu}</button></div>
+ <div class="body"><div class="in col" style="gap:30px">
+ <section class="col" style="gap:10px"><h1>${ph[1]}</h1><p>${esc(ph[2]())}</p><div class="chips"><button data-a="peek:0" aria-pressed="${!peek}">現在</button>${[1,8,21,90].map(x=>`<button data-a="peek:${x}" aria-pressed="${peek===x}">第 ${x} 天</button>`).join('')}</div></section>
+ <section class="col" style="gap:12px"><button class="b ${H.out?'r':''}" data-a="walk">${H.out?`回來了（${hm(new Date(H.out).getHours()+new Date(H.out).getMinutes()/60)} 出門）`:'出門散步'}</button>
+ <div class="chips">${['吃完了','沒有吃','躲起來','睡在腳邊','上廁所了'].map(k=>`<button data-a="note:${k}">${k}</button>`).join('')}</div>
+ <form id="fn" class="row"><input id="nt" aria-label="今天的牠" placeholder="今天的牠……" maxlength="60" autocomplete="off" style="flex:3 1 180px"><button class="b w" style="flex:1 1 90px;min-height:50px">記下來</button></form>
+ ${ate?`<p class="tip">沒有吃的時候，記下時間、有沒有喝水、精神怎麼樣，直接打電話問獸醫院。<br><br>${DIS}</p>`:''}
+ ${today.length?`<ul class="log">${[...today].reverse().map(l=>`<li><time>${hm(new Date(l.t).getHours()+new Date(l.t).getMinutes()/60)}</time><span>${esc(l.k)}</span><button data-a="del:${l.t}" aria-label="刪除「${esc(l.k)}」">刪除</button></li>`).join('')}</ul>`:`<p class="note">今天還沒有紀錄。</p>`}</section>
+ <section class="col" style="gap:12px"><h2>${empty?`這個星期有 ${empty} 格沒人顧`:'這個星期每一格都有人'}</h2><div class="duty"><span></span>${[...W].map((w,i)=>`<span class="${i===wd?'now':''}">${w}</span>`).join('')}${['早上','白天','晚上'].map((s,r)=>`<span>${s}</span>${H.duty.map((d,i)=>`<button class="${['no','me','he'][d[r]]}" data-a="duty:${i}:${r}" aria-label="星期${W[i]}${s}：${['沒人','我',esc(helper())][d[r]]}">${['空','我',S.prof.helper?esc(S.prof.helper.slice(0,2)):'幫手'][d[r]]}</button>`).join('')}`).join('')}</div><p class="note">點一下換人。空的格子，就是要先找人的時候。</p></section>
+ <section class="col" style="gap:12px;background:var(--ice);border-radius:28px;padding:22px 20px"><h2>撐不住的時候</h2><p>先找人幫忙，不等於放棄牠。</p>${H.help?`<ol style="margin:0;padding-left:1.3em"><li>今天先請人接手：${S.card.who?esc(S.card.who):'交接卡上還沒有寫名字'}</li><li style="margin-top:8px">把交接卡傳給對方，讓牠照原本的作息過。</li><li style="margin-top:8px">打給當初認養的地方，說說現在的狀況。他們希望你早點打來。</li></ol><div><label class="lab" for="shel">認養單位的電話</label><input id="shel" value="${esc(H.shel||'')}" placeholder="先存起來" autocomplete="off"></div><div class="row"><button class="b" data-a="copy">複製交接卡</button><button class="b w" style="background:#fff" data-a="go:card">打開交接卡</button></div>`:'<button class="b" data-a="help">我需要幫忙</button>'}</section>
+ </div></div>${tabs('home')}</div>`}
+
+/* ---------- 畫面切換 ---------- */
+const V={meet:vMeet,cover:vCover,setup:vSetup,sim:vSim,sum:vSum,card:vCard,adopt:vAdopt,home:vHome};
+function draw(){let v=S.view;if(v==='sim'&&!run)v=S.view='cover';if(v==='meet'&&!S.dog&&!meet)v=S.view='setup';if(v==='home'&&!S.home)v=S.view='adopt';app.innerHTML=V[v]()}
+function go(v){stop();if(v!=='meet')meetCtl?.abort();run=null;peek=0;S.view=v;if(v==='sum'&&S.log[14])askEnd();save();draw();scrollTo(0,0)}
+function menu(){const d=$('#dlg');d.innerHTML=`<div class="col" style="gap:10px"><h2>跳到</h2><div class="chips">${[1,4,9,11,14].map(x=>`<button data-a="jump:${x}">第 ${x} 天</button>`).join('')}<button data-a="demo14">第 14 天總結</button><button data-a="go:${S.home?'home':'adopt'}">真的牠到家</button></div><button class="b w" data-a="go:cover">回到封面</button><button class="b w" data-a="wipe">刪除全部紀錄</button><button class="b" data-a="close">關閉</button></div>`;if(!d.open)d.showModal()}
+/* 跳到某一天：前面的日子照第一個選項走完，紀錄才會連貫 */
+function fill(to){const acts=S.acts;newRun();S.acts=acts;
+ for(let d=1;d<to;d++){const{e,ai}=decide(d,live(d,20)),i=e.id==='trip'||e.id==='landlord'?e.ch.length-1:0,at=val(e.at,d);run={d,ev:e,ai,at,h:at,also:[],s:live(d,at),phase:'ask'};const snd=S.sound;S.sound=false;S.day=d;pick(i);S.sound=snd;stop()}run=null;S.day=Math.min(to,14)}
+const A={
+ go:v=>{if($('#dlg').open)$('#dlg').close();go(v)},
+ make,wish:i=>{S.wish=$('#wish').value=WISH[i][1];save()},plain:()=>{meetCtl?.abort();S.dog=null;newRun();audio();askMotion();S.view='sim';startDay()},
+ copyask:async()=>{try{await navigator.clipboard.writeText($('#asktx').textContent);say('複製好了')}catch{say('沒辦法複製，請長按文字選取')}},
+ cont:()=>{audio();askMotion();S.view='sim';startDay()},
+ pick:i=>pick(+i),next,pause:pauseIt,resume,menu,close:()=>{$('#dlg').close();if(run?.phase==='hold')resume()},
+ sound:()=>{S.sound=!S.sound;save();const b=$('[data-a=sound]');b.innerHTML=S.sound?I.on:I.off;b.ariaLabel=S.sound?'關掉聲音':'打開聲音'},
+ jump:d=>{$('#dlg').close();stop();fill(+d);S.view='sim';startDay()},
+ demo14:()=>{$('#dlg').close();stop();fill(15);go('sum')},
+ noics:()=>{keep();S.prof.ics=null;save();draw()},
+ nx:k=>{if(k==='adopt')return go('adopt');S.done.nx=k;save();const y=scrollY;draw();scrollTo(0,y)},
+ coat:n=>{coat=n;$('#ascene').innerHTML=SC.door(COATS[n]);document.querySelectorAll('.sw').forEach(b=>{const on=b.dataset.a==='coat:'+n;b.ariaPressed=on;b.style.boxShadow=on?'0 0 0 3px #fff,0 0 0 7px #17324D':'inset 0 0 0 2px #17324D'})},
+ copy:async()=>{cardInit();try{await navigator.clipboard.writeText(cardText());say('交接卡複製好了')}catch{say('沒辦法複製，請長按文字選取')}},
+ share:()=>navigator.share({text:cardText()}).catch(()=>{}),print:()=>print(),
+ peek:d=>{peek=+d;re()},
+ walk:()=>{const H=S.home;if(H.out){const m=Math.max(1,Math.round((Date.now()-H.out)/6e4));H.log.push({t:Date.now(),k:`散步 ${m} 分鐘`});H.out=0}else H.out=Date.now();save();re()},
+ note:k=>{S.home.log.push({t:Date.now(),k});save();re();say('記下來了')},
+ del:t=>{S.home.log=S.home.log.filter(l=>l.t!==+t);save();re()},
+ duty:(i,r)=>{const d=S.home.duty[i];d[r]=(d[r]+1)%3;save();re()},
+ help:()=>{S.home.help=1;save();re()},
+ wipe:()=>{const d=$('#dlg');d.innerHTML=`<div class="col"><h2>刪除全部紀錄？</h2><p>你寫的話、作息、十四天、交接卡和到家後的紀錄都會刪掉，不能復原。</p><button class="b r" data-a="wipe2">全部刪除</button><button class="b w" data-a="close" autofocus>先不要</button></div>`;if(!d.open)d.showModal();$('#dlg [autofocus]').focus()},
+ wipe2:()=>{$('#dlg').close();stop();meetCtl?.abort();actGen++;actP={};run=null;S=fresh();try{localStorage.removeItem(KEY)}catch{}draw();scrollTo(0,0);say('都刪掉了')}};
+function re(){const y=scrollY,n=$('#nt')?.value;draw();if(n&&$('#nt'))$('#nt').value=n;scrollTo(0,y)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const[a,...r]=b.dataset.a.split(':'),key=b.dataset.a;A[a](...r);if(!document.activeElement||document.activeElement===document.body)document.querySelector(`#app [data-a="${CSS.escape(key)}"]`)?.focus({preventScroll:true})});
+$('#dlg').addEventListener('cancel',()=>{if(run?.phase==='hold')setTimeout(resume)});
+function keep(){const p=S.prof;if(!$('#fs'))return;S.wish=$('#wish').value.trim();p.wake=$('#wake').value||p.wake;p.start=$('#start').value||p.start;p.end=$('#end').value||p.end;p.late=[...document.querySelectorAll('[name=late]:checked')].map(x=>+x.value);p.trip=$('#t1').checked;p.rent=$('#r1').checked;p.helper=$('#helper').value.trim();save()}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.c){S.card[t.dataset.c]=t.value;if(t.dataset.c==='name'&&S.home&&t.value.trim())S.home.name=t.value.trim();save()}if(t.id==='shel'){S.home.shel=t.value;save()}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.q){S.done.q[t.dataset.q]=t.checked;save()}
+ if(t.id==='ics'&&t.files[0]){let r;try{r=parseICS(await t.files[0].text(),nextMonday())}catch{}keep();if(r?.n){S.prof.ics=r.days;save();draw();say(`讀到 ${r.n} 個時段`)}else $('#icsn').textContent='這個檔案讀不到行程。請確認是行事曆匯出的 .ics 檔，或直接用上面的時間。'}
+ if(t.closest('#fs')&&t.id!=='ics')keep()});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id;
+ if(f==='fs'){keep();audio();askMotion();S.wish=$('#wish').value.trim();if(S.wish)make();else A.plain()}
+ if(f==='fa'){const name=$('#hname').value.trim();if(!name)return;S.home={name,date:$('#hdate').value,coat,log:[],duty:duty0(),out:0};S.card.name=name;play('jingle');go('home')}
+ if(f==='fn'){const v=$('#nt').value.trim();if(!v)return;$('#nt').value='';S.home.log.push({t:Date.now(),k:v});save();re()}});
+setInterval(()=>{if(S.view==='home'&&S.home&&!document.activeElement?.matches('input,textarea')&&!$('#dlg').open)re()},60000);
+
+/* ---------- 啟動 ---------- */
+const start=d=>{if(d?.v===1)S=load(d);if(S.view==='sim')S.view='cover';draw()};
+window.claude?.hot?.snapshot?.(()=>S);
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start();
+window.AirDog={parseICS,choose,decide,cands,EV,twoWeeks,busy,get S(){return S},get run(){return run}};
+}
+</script>
+</body>
+</html>

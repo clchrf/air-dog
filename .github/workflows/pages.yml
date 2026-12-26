@@ -1,0 +1,32 @@
+# 推到 main 就更新 GitHub Pages：首頁是「先玩玩看」，十四天版在 /14days/
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: node --test test/nights.test.mjs
+      - run: |
+          mkdir -p site/14days
+          cp try/index.html try/nights.js try/try-core.js try/room.js site/
+          cp index.html core.js site/14days/
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

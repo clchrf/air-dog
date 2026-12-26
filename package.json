@@ -1,0 +1,15 @@
+{
+  "name": "air-dog",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test --test-timeout=20000 test/server.test.mjs test/try.test.mjs test/nights.test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
